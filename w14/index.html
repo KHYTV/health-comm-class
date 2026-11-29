@@ -131,7 +131,7 @@ function renderDetail(t){
   const nums = D.assign[t];
   $("detail").innerHTML = `<article class="case">
     <header><span class="no">${esc(t)}</span><h2>주장 카드 ${nums.join(" · ")}번</h2></header>
-    <div class="golink"><span>조원은 각자 <b>내 탐지표</b>에서 맡은 카드를 판정하고 현장 수집 후보 1건을 찾은 뒤, 공유 코드를 조 단톡방에 올립니다. 서기는 코드를 모아 <b>조 토론판</b>에서 활동지 A·B를 정리해 제출합니다.</span>
+    <div class="golink"><span>조원은 각자 <b>내 탐지표</b>에서 맡은 카드를 판정하고 현장 수집 후보 1건을 찾은 뒤, 마지막 화면의 보내기 버튼으로 조 단톡방에 올립니다. 서기는 단톡방 글의 링크를 눌러 탐지표를 모으고 <b>조 토론판</b>에서 활동지 A·B를 정리해 제출합니다.</span>
       <span class="golinks"><a class="btn" href="detect-canvas.html?team=${encodeURIComponent(t)}">각자: 내 탐지표 쓰기</a>
       <a class="btn ghost" href="team-board.html?team=${encodeURIComponent(t)}">서기: 조 토론판</a></span></div>
     <div class="task"><b>과제</b>주장 카드마다 판정(사실 / 오도하는 내용 / 허위·근거 없음 / 판단 보류), 오정보 유형, 발견한 경고 신호, <b>새 탭에서 확인한 출처</b>를 적는다. 이어서 유튜브·숏폼·커뮤니티에서 실제 건강 오정보 1건을 찾아 탐지표를 쓰고, 진실 샌드위치 정정 메시지와 사전 반박 한 줄을 만든다.</div>

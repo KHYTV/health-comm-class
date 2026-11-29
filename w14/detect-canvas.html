@@ -62,6 +62,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--green2);border-c
 .sharebox{background:var(--mint);border-radius:10px;padding:14px;margin-top:16px}
 .sharebox h3{margin:0 0 4px;font-size:16px;color:var(--head)}
 .sharebox code{display:block;word-break:break-all;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0;max-height:96px;overflow:auto;user-select:all}
+.sharetext{width:100%;min-height:96px;font-size:13px;word-break:break-all;background:var(--field)}
 .sharebox .links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .aside{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
 .ask{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2px solid var(--green);box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -131,17 +132,20 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--green2);border-c
     <table class="canvas"><thead><tr><th>항목</th><th>내가 쓴 내용</th></tr></thead><tbody id="canvas"></tbody></table>
     <div class="err" id="e4"></div>
     <div class="sharebox" id="sharebox">
-      <h3>조 토론용 공유 코드</h3>
-      <p class="hint" style="margin:0">아래 코드를 복사해 조 단톡방에 붙여 넣으세요. 서기가 코드를 모아 조 토론판에서 정리합니다. 코드에는 조, 이름, 내 탐지표 내용이 들어갑니다.</p>
-      <code id="sharecode"></code>
-      <div class="links"><button class="btn gold" id="copycode">공유 코드 복사</button><a class="btn ghost" id="toteam" href="team-board.html">서기라면: 조 토론판 열기</a></div>
-      <p class="hint" id="codemsg" style="margin:6px 0 0"></p>
+      <h3>서기에게 내 탐지표 보내기</h3>
+      <p class="hint" style="margin:0">아래 글을 조 단톡방에 보내세요. 글 안의 링크를 서기가 누르면 조 토론판이 열리면서 내 탐지표가 바로 들어갑니다. 글에는 조, 이름, 내 탐지표 내용이 들어갑니다.</p>
+      <div class="links" style="margin-top:10px"><button class="btn gold hidden" id="sharebtn">카카오톡 등으로 보내기</button><button class="btn" id="copycode">보낼 글 복사</button></div>
+      <p class="hint" id="codemsg" style="margin:6px 0 0" role="status"></p>
+      <label for="sharetext" style="margin-top:10px">보낼 글 <small>복사가 안 되면 칸을 눌러 전체 선택한 뒤 길게 눌러 복사하세요</small></label>
+      <textarea id="sharetext" class="sharetext" readonly></textarea>
+      <div class="links"><a class="linkbtn" id="toteam" href="team-board.html">내가 서기라면: 조 토론판 열기 (내 탐지표는 자동으로 들어갑니다)</a></div>
     </div>
     <div class="aside"><button class="linkbtn" id="reset">이 기기의 내 탐지표 지우고 처음부터</button></div>
   </section>
 </div>
 
 <script src="data.js"></script>
+<script src="share.js"></script>
 <script>
 const D = window.W14, TEAMS = Object.keys(D.assign);
 const $ = id => document.getElementById(id);
@@ -155,15 +159,6 @@ function askConfirm(msg, yesLabel, noLabel, onYes){
   const n = document.createElement("button"); n.className = "btn ghost"; n.textContent = noLabel;
   y.onclick = () => { bar.remove(); onYes && onYes(); }; n.onclick = () => bar.remove();
   bar.append(p, y, n); document.body.appendChild(bar); y.focus();
-}
-function b64url(str){ const b = new TextEncoder().encode(str); let bin = ""; b.forEach(x => bin += String.fromCharCode(x)); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
-function copyText(text, selectEl, msgEl, okMsg){
-  let p; try { p = navigator.clipboard.writeText(text); } catch(e){ p = Promise.reject(e); }
-  return p.then(() => { msgEl.textContent = okMsg; return true; }).catch(() => {
-    if (selectEl){ const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-    msgEl.textContent = "자동 복사가 막혀 글을 선택해 두었습니다. Ctrl+C(휴대폰은 길게 눌러 복사)로 복사하세요.";
-    return false;
-  });
 }
 const FIELD_IDS = ["f_pf","f_url","f_claim","f_ty","f_src","f_spread","f_harm"];
 const fresh = () => ({v:1, team:"", name:"", pick:[], cards:{}, f:{sg:[]}, step:1});
@@ -254,7 +249,7 @@ function rows(){
 function firstGap(){ for (let i = 1; i <= 3; i++){ const m = CHECK[i](); if (m) return [i, m]; } return null; }
 function shareCode(){
   const f = {}; FIELD_IDS.forEach(k => f[k.slice(2)] = fv(k)); f.v = st.f.v || ""; f.sg = st.f.sg || [];
-  return D.codePrefix + b64url(JSON.stringify({t: st.team, n: st.name, at: Date.now(),
+  return MDShare.encode(({t: st.team, n: st.name, at: Date.now(),
     cards: st.pick.map(n => { const c = cardOf(n); return {no: n, v: c.v, ty: c.ty, sg: c.sg, src: String(c.src).trim(), url: String(c.url).trim(), why: String(c.why).trim()}; }), field: f}));
 }
 function renderSummary(){
@@ -262,9 +257,25 @@ function renderSummary(){
   const gap = firstGap();
   $("sharebox").classList.toggle("hidden", !!gap);
   $("e4").textContent = gap ? gap[1] + " (" + gap[0] + "단계) 다 채우면 공유 코드가 나옵니다." : "";
-  if (!gap){ $("sharecode").textContent = shareCode(); $("toteam").href = "team-board.html?team=" + encodeURIComponent(st.team); }
+  if (!gap){
+    $("toteam").href = "team-board.html?team=" + encodeURIComponent(st.team);
+    $("sharetext").value = "만드는 중…"; $("codemsg").textContent = "";
+    shareMessage().then(t => { $("sharetext").value = t; });
+  }
 }
-$("copycode").onclick = () => copyText($("sharecode").textContent, $("sharecode"), $("codemsg"), "복사했습니다. 조 단톡방에 붙여 넣으세요.");
+async function shareMessage(){
+  const code = await shareCode();
+  return "[" + st.team + " " + st.name + " 탐지표]\n서기는 이 링크를 누르세요. 조 토론판에 바로 들어갑니다.\n" + MDShare.boardLink(st.team, code);
+}
+$("sharebtn").classList.toggle("hidden", !MDShare.canShare());
+$("sharebtn").onclick = async () => {
+  const text = await shareMessage(); $("sharetext").value = text;
+  const r = await MDShare.share(text, st.team + " " + st.name + " 탐지표");
+  if (r === "ok") $("codemsg").textContent = "보냈습니다. 조 단톡방에 올라갔는지 확인하세요.";
+  else if (r === "none") MDShare.copy(text, $("sharetext"), $("codemsg"), "공유 창을 열 수 없어 대신 복사했습니다. 조 단톡방에 붙여 넣으세요.");
+};
+$("copycode").onclick = async () => { const text = await shareMessage(); $("sharetext").value = text; MDShare.copy(text, $("sharetext"), $("codemsg"), "복사했습니다. 조 단톡방 입력칸을 길게 눌러 붙여 넣으세요."); };
+$("sharetext").addEventListener("focus", () => MDShare.selectAll($("sharetext")));
 $("reset").onclick = () => askConfirm("이 기기에 쓴 내 탐지표를 모두 지우고 처음부터 쓸까요?", "지우고 새로 쓰기", "취소", () => { const keep = {team: st.team, name: st.name}; st = Object.assign(fresh(), keep); save(); fill(); show(1); });
 
 // 시작
