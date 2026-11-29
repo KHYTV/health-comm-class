@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오정보 탐지 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f5145;--green2:#2e6b5c;--head:#1f5145;--gold:#b5781f;--gold2:#e9b45a;--mint:#e6efec;--beige:#f3e6cf;--ink:#1d2b27;--muted:#5d6f69;--line:#d5e0dc;--bg:#fbfaf6;--card:#ffffff;--field:#ffffff;--zebra:#f5f8f7;--on:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--green:#2f7a66;--green2:#7cc4ad;--head:#9fd8c5;--gold:#e0a54e;--gold2:#f0c274;--mint:#1f2e2a;--beige:#3a3123;--ink:#e3ece8;--muted:#9fb3ac;--line:#2f403b;--bg:#111816;--card:#18221f;--field:#1d2925;--zebra:#1b2623;--on:#ffffff;color-scheme:dark}}
+:root[data-theme="dark"]{--green:#2f7a66;--green2:#7cc4ad;--head:#9fd8c5;--gold:#e0a54e;--gold2:#f0c274;--mint:#1f2e2a;--beige:#3a3123;--ink:#e3ece8;--muted:#9fb3ac;--line:#2f403b;--bg:#111816;--card:#18221f;--field:#1d2925;--zebra:#1b2623;--on:#ffffff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 64px}
+.eyebrow{color:var(--gold);font-weight:700;font-size:13px}
+h1{color:var(--head);font-size:28px;margin:4px 0 6px}
+@media (max-width:640px){h1{font-size:23px;word-break:keep-all}}
+.lead{color:var(--muted);margin:0 0 16px;font-size:15px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 20px}
+.flow div{background:var(--mint);border-radius:8px;padding:8px 10px;font-size:13px;min-width:0}
+.flow b{display:block;color:var(--head);font-size:14px}
+.flow span{color:var(--muted);font-size:12px}
+@media (max-width:640px){.flow{gap:4px}.flow div{padding:6px;font-size:11px}.flow b{font-size:12px}.flow span{display:none}}
+.btn{border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:var(--on);text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--head);border:1px solid var(--head)}
+select{padding:10px 12px;border:1px solid var(--head);border-radius:8px;font:inherit;font-weight:700;background:var(--card);color:var(--head);min-width:200px}
+.pickrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.pickrow small{color:var(--muted);font-size:13px}
+.stage{display:flex;justify-content:center;margin:6px 0 4px}
+.slot{perspective:900px;width:min(420px,100%);height:220px;cursor:pointer}
+.flip{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.slot.open .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.back{background:var(--green);color:var(--on)}
+.back b{font-size:44px;color:var(--gold2);line-height:1.1}
+.back span{font-size:14px;opacity:.85;margin-top:8px}
+.front{transform:rotateY(180deg);background:var(--card);border:2px solid var(--green);gap:8px}
+.front .lbl{color:var(--gold);font-weight:700;font-size:14px}
+.front .nums{display:flex;gap:8px}
+.front .nums span{width:52px;height:52px;border-radius:10px;background:var(--mint);color:var(--head);font-weight:700;font-size:24px;display:flex;align-items:center;justify-content:center}
+.front p{margin:0;font-size:14px;color:var(--muted)}
+.empty{border:2px dashed var(--line);border-radius:14px;width:min(420px,100%);height:220px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:20px}
+.same{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 0}
+.case{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:22px}
+.case header{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--green);padding-bottom:8px;margin-bottom:14px;flex-wrap:wrap}
+.case header .no{color:var(--gold);font-weight:700;font-size:20px}
+.case header h2{margin:0;color:var(--head);font-size:22px}
+.golink{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--beige);border-radius:8px;padding:12px 14px;margin-bottom:16px;flex-wrap:wrap}
+.golink span{font-size:14px;flex:1;min-width:220px}
+.golink .golinks{display:flex;gap:8px;flex-wrap:wrap;flex:0 1 auto;min-width:0}
+.task{background:var(--mint);border-radius:8px;padding:12px 14px;font-size:15px;margin-bottom:16px}
+.task b{display:block;font-size:13px;color:var(--gold);margin-bottom:2px}
+.field{margin-bottom:16px}
+.field h4{margin:0 0 6px;font-size:13px;color:var(--gold)}
+.claims{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.claims li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--field)}
+.claims b{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--green);color:var(--on);display:flex;align-items:center;justify-content:center}
+.claims span{font-size:15px}
+.sift{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sift div{background:var(--mint);border-radius:8px;padding:10px 12px;font-size:14px}
+.sift b{display:block;color:var(--head)}
+@media (max-width:640px){.sift{grid-template-columns:1fr}}
+ul.plain{margin:0;padding-left:20px;font-size:14px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--green);color:var(--on);text-align:left;padding:7px 8px;font-weight:500}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td a{color:var(--green2);word-break:break-all}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+.btn:focus-visible,.slot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.flip{transition:none}}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1>오정보 탐지 카드 뽑기</h1>
+  <p class="lead">우리 조를 고르고 카드를 눌러 뽑으세요. 같은 조는 누가, 어느 기기에서 뽑아도 같은 주장 카드 4장이 나옵니다. 조원 모두 자기 휴대폰으로 열어 같은 카드를 보며 나눠 확인하세요.</p>
+
+  <div class="flow" id="flow" aria-label="오늘의 순서"></div>
+
+  <div class="pickrow">
+    <select id="team" aria-label="우리 조"></select>
+    <small id="teamhint"></small>
+  </div>
+  <div class="stage" id="stage"></div>
+  <p class="same hidden" id="same"></p>
+  <div id="detail"></div>
+  <p class="note">주장 카드와 탐지 도구는 12/2 조별활동 슬라이드에서 가져왔습니다. 카드의 판정은 활동이 끝난 뒤 수업에서 함께 확인합니다.</p>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.W14, TEAMS = Object.keys(D.assign);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const claim = n => D.claims.find(c => c.no === n);
+let st = {team: "", opened: []};
+function save(){ try{ localStorage.setItem("w14cards", JSON.stringify(st)); }catch(e){} }
+function load(){ try{ const v = JSON.parse(localStorage.getItem("w14cards")); if (v && Array.isArray(v.opened)) st = v; }catch(e){} }
+
+$("eyebrow").textContent = D.label + " · " + D.title;
+$("flow").innerHTML = D.flow.map((f, i) => "<div><b>" + (i + 1) + " " + esc(f[0]) + "</b><span>" + esc(f[1]) + " · " + esc(f[2]) + "</span></div>").join("");
+
+function render(){
+  const t = st.team, open = t && st.opened.includes(t);
+  $("team").value = t;
+  $("same").classList.toggle("hidden", !t);
+  if (!t){ $("stage").innerHTML = "<div class='empty'>위에서 우리 조를 고르면<br>카드가 나옵니다.</div>"; $("detail").innerHTML = ""; $("teamhint").textContent = ""; return; }
+  const nums = D.assign[t];
+  $("stage").innerHTML = `<div class="slot${open ? " open" : ""}" id="slot" role="button" tabindex="0" aria-label="${open ? "주장 카드 " + nums.join(", ") + "번" : esc(t) + " 카드 뽑기"}"><div class="flip">
+    <div class="face back"><b>${esc(t)}</b><span>${open ? "" : "눌러서 뽑기"}</span></div>
+    <div class="face front"><div class="lbl">우리 조가 판정할 주장 카드</div><div class="nums">${nums.map(n => "<span>" + n + "</span>").join("")}</div><p>조원이 나눠 맡아 새 탭에서 확인하세요</p></div>
+  </div></div>`;
+  $("same").textContent = t + " 조원은 누가 뽑아도 이 카드가 나옵니다.";
+  $("teamhint").textContent = open ? "" : "조원 중 누가 눌러도 됩니다.";
+  const slot = $("slot");
+  slot.onclick = () => {
+    if (st.opened.includes(t)) return;
+    st.opened.push(t); save(); slot.classList.add("open"); slot.querySelector(".back span").textContent = "";
+    $("teamhint").textContent = "";
+    setTimeout(() => { renderDetail(t); $("detail").scrollIntoView({behavior: "smooth"}); }, 650);
+  };
+  slot.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); slot.click(); } };
+  if (open) renderDetail(t); else $("detail").innerHTML = "";
+}
+
+function renderDetail(t){
+  const nums = D.assign[t];
+  $("detail").innerHTML = `<article class="case">
+    <header><span class="no">${esc(t)}</span><h2>주장 카드 ${nums.join(" · ")}번</h2></header>
+    <div class="golink"><span>조원은 각자 <b>내 탐지표</b>에서 맡은 카드를 판정하고 현장 수집 후보 1건을 찾은 뒤, 공유 코드를 조 단톡방에 올립니다. 서기는 코드를 모아 <b>조 토론판</b>에서 활동지 A·B를 정리해 제출합니다.</span>
+      <span class="golinks"><a class="btn" href="detect-canvas.html?team=${encodeURIComponent(t)}">각자: 내 탐지표 쓰기</a>
+      <a class="btn ghost" href="team-board.html?team=${encodeURIComponent(t)}">서기: 조 토론판</a></span></div>
+    <div class="task"><b>과제</b>주장 카드마다 판정(사실 / 오도하는 내용 / 허위·근거 없음 / 판단 보류), 오정보 유형, 발견한 경고 신호, <b>새 탭에서 확인한 출처</b>를 적는다. 이어서 유튜브·숏폼·커뮤니티에서 실제 건강 오정보 1건을 찾아 탐지표를 쓰고, 진실 샌드위치 정정 메시지와 사전 반박 한 줄을 만든다.</div>
+    <div class="field"><h4>우리 조의 주장 카드 (SNS 게시물이라고 가정)</h4><ul class="claims">${nums.map(n => "<li><b>" + n + "</b><span>" + esc(claim(n).text) + "</span></li>").join("")}</ul></div>
+    <div class="field"><h4>탐지 도구: SIFT</h4><div class="sift">${D.sift.map(s => "<div><b>" + esc(s[0]) + "</b>" + esc(s[1]) + "</div>").join("")}</div></div>
+    <div class="field"><h4>경고 신호</h4><ul class="plain">${D.signals.map(s => "<li>" + esc(s) + "</li>").join("")}</ul></div>
+    <div class="field"><h4>확인할 때 쓸 수 있는 곳 (새 탭)</h4><div class="tablewrap"><table><thead><tr><th>어디서</th><th>무엇을</th></tr></thead><tbody>
+      ${D.tools.map(x => `<tr><td><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></td><td>${esc(x[2])}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    <div class="field"><h4>생각해 보기</h4><p style="margin:0;border-left:4px solid var(--gold);padding:6px 12px;font-weight:500">카드 가운데에는 사실인 것도 있습니다. '무조건 의심하기'와 '확인하고 판단하기'는 어떻게 다른가?</p></div>
+  </article>`;
+}
+
+$("team").innerHTML = "<option value=''>우리 조를 고르세요</option>" + TEAMS.map(t => "<option>" + t + "</option>").join("");
+$("team").onchange = () => { st.team = $("team").value; save(); render(); };
+load();
+if (st.team && !TEAMS.includes(st.team)) st.team = "";
+render();
+</script>
+</body>
+</html>

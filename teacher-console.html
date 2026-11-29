@@ -114,7 +114,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:6px}
 <div class="wrap">
   <div class="eyebrow">건강 커뮤니케이션 조별활동</div>
   <h1>교수자 콘솔</h1>
-  <p class="lead">학생들이 LMS에 올린 제출 파일(CSV)을 불러와 조별로 모아 보고 채점합니다. 정보 접촉 기록·조 진단표(11/4)와 기획 캔버스(11/11)를 한곳에 넣으면 양식을 보고 알아서 나눕니다. 파일과 점수는 이 브라우저 안에만 있고 어디로도 전송되지 않습니다.</p>
+  <p class="lead">학생들이 LMS에 올린 제출 파일(CSV)을 불러와 조별로 모아 보고 채점합니다. 정보 접촉 기록·조 진단표(11/4), 기획 캔버스(11/11), 오정보 탐지 조 탐지표(12/2)를 한곳에 넣으면 양식을 보고 알아서 나눕니다. 파일과 점수는 이 브라우저 안에만 있고 어디로도 전송되지 않습니다.</p>
 
   <section class="card">
     <h2>제출 파일 불러오기</h2>
@@ -137,6 +137,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:6px}
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-view="w11" id="tab_w11">11/4 정보 접촉 기록<small id="cnt_w11"></small></button>
     <button type="button" role="tab" data-view="w12" id="tab_w12">11/11 기획 캔버스<small id="cnt_w12"></small></button>
+    <button type="button" role="tab" data-view="w14" id="tab_w14">12/2 오정보 탐지<small id="cnt_w14"></small></button>
   </div>
 
   <div id="v_w11">
@@ -201,8 +202,40 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:6px}
     <div id="tclist"><p class="empty">조 캔버스 파일을 불러오면 조 의견, AI 제안, 최종안과 조 채점 칸이 여기에 나옵니다.</p></div>
   </section>
   </div>
+
+  <div id="v_w14" class="hidden">
+  <section class="card">
+    <h2>조 탐지표 요약</h2>
+    <p class="lead" style="margin:0 0 8px">서기가 낸 조 탐지표(N조_오정보탐지.csv)를 봅니다. 조 점수가 탐지표에 적힌 조원 모두에게 똑같이 들어갑니다. 탐지표에는 학번이 없어 성적 CSV는 이름으로 나옵니다.</p>
+    <div class="bar" style="margin-bottom:10px"><button class="btn ghost" id="exportMdAll">조 탐지표 전체 CSV</button><button class="btn" id="exportW14Grades">12/2 성적 CSV 내려받기</button></div>
+    <div class="tablewrap"><table class="cvsum"><thead><tr><th>조</th><th>맡은 카드</th><th>서기</th><th>조원</th><th>현장 수집</th><th>제출</th><th>조 점수</th><th></th></tr></thead><tbody id="w14sum"></tbody></table></div>
+    <ul class="warns" id="w14warns"></ul>
+  </section>
+
+  <section class="card">
+    <h2>카드별 조 판정 모아 보기</h2>
+    <p class="lead" style="margin:0 0 8px">카드마다 여섯 조가 판정합니다. 정리 시간에 판정이 갈린 카드부터 함께 확인하세요. 교수자 판정은 슬라이드 노트에 있고, 공개 페이지라 이 화면에는 넣지 않았습니다.</p>
+    <div class="tablewrap"><table class="cvsum"><thead><tr><th>카드</th><th>주장</th><th>조 판정</th><th>유형</th></tr></thead><tbody id="w14cards"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary style="font-size:15px;color:var(--head);font-weight:700">조 탐지표 평가 기준 바꾸기</summary>
+      <p class="lead" style="margin-top:8px">항목 이름, 설명, 만점을 고칠 수 있습니다. 바꾸면 이미 넣은 점수는 같은 순서의 항목에 그대로 남습니다.</p>
+      <div class="rubric" id="mdrubric"></div>
+      <div class="bar" style="margin-top:8px"><button class="btn ghost small" id="addMdCrit">항목 추가</button><button class="btn ghost small" id="resetMdRubric">기본 기준으로</button></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>조 탐지표 평가</h2>
+    <div class="filters"><label for="w14team" class="sr">조 고르기</label><select id="w14team"></select><span id="w14count" style="color:var(--muted);font-size:13px"></span></div>
+    <div id="mdlist"><p class="empty">조 탐지표 파일을 불러오면 카드 판정, 현장 수집, 정정 메시지와 조 채점 칸이 여기에 나옵니다.</p></div>
+  </section>
+  </div>
 </div>
 
+<script src="w14/data.js"></script>
 <script>
 const FORM_ID = "정보접촉기록 v2";
 const GOAL = 2;
@@ -227,17 +260,25 @@ const DEFAULT_TC_RUBRIC = [
   {name:"최종안의 전략 적용", desc:"최종안이 목표·수용자·두 이론의 전략과 이어지는가", max:5},
   {name:"AI 제안 검토", desc:"AI 제안을 그대로 쓰지 않고 확인하고 고쳤는가", max:5}
 ];
+const isMdForm = v => /^오정보탐지 v\d+$/.test(v || "");
+const DEFAULT_MD_RUBRIC = [
+  {name:"카드 판정 근거", desc:"카드마다 새 탭에서 확인한 출처가 구체적이고, 판정 이유가 출처와 맞물리는가", max:5},
+  {name:"현장 수집 탐지표", desc:"실제 게시물의 유형·경고 신호·확산 단서·피해 가능성을 구체적으로 짚었는가", max:5},
+  {name:"정정 메시지", desc:"진실 샌드위치 구조를 지키고, 오정보를 반복하지 않으며, 지금 할 수 있는 행동을 주는가", max:5},
+  {name:"사전 반박과 채널", desc:"수법을 미리 알려 주는 사전 반박이 있고, 수용자·채널 선택이 그 오정보의 확산 경로와 맞는가", max:5}
+];
 const DIAG_FIELDS = ["무엇이 일어나고 있나","무엇이 일어나야 하나","누가 영향을 받나","문제의 수준","수준 판단 이유"];
 const QUAD = ["해결책: 커뮤니케이션 / 정책·규제","해결책: 제품 / 서비스","해결책: 커뮤니케이션","해결책: 정책·규제","해결책: 제품","해결책: 서비스"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let db = {rows:[], files:[], rubric:DEFAULT_RUBRIC.map(c => ({...c})), grades:{}, teamRows:{}, teamRubric:DEFAULT_TEAM_RUBRIC.map(c => ({...c})), teamGrades:{}, tcanvas:{}, tcRubric:DEFAULT_TC_RUBRIC.map(c => ({...c})), tcGrades:{}, view:"w11"};
+let db = {rows:[], files:[], rubric:DEFAULT_RUBRIC.map(c => ({...c})), grades:{}, teamRows:{}, teamRubric:DEFAULT_TEAM_RUBRIC.map(c => ({...c})), teamGrades:{}, tcanvas:{}, tcRubric:DEFAULT_TC_RUBRIC.map(c => ({...c})), tcGrades:{}, mdteam:{}, mdRubric:DEFAULT_MD_RUBRIC.map(c => ({...c})), mdGrades:{}, view:"w11"};
 function save(){ try{ localStorage.setItem("teacherConsole", JSON.stringify(db)); }catch(e){ $("status").innerHTML = "<span class='bad'>브라우저 저장 공간이 막혀 있어, 새로고침하면 불러온 기록과 점수가 사라집니다.</span>"; } }
 function load(){ try{ const v = JSON.parse(localStorage.getItem("teacherConsole")); if (v && Array.isArray(v.rows)) db = Object.assign(db, v); }catch(e){}
   db.teamRows = db.teamRows || {}; db.teamGrades = db.teamGrades || {}; db.teamRubric = db.teamRubric || DEFAULT_TEAM_RUBRIC.map(c => ({...c}));
   delete db.canvas; delete db.canvasGrades; delete db.canvasRubric;
   delete db.pcanvas; delete db.pcGrades; delete db.pcRubric;
-  db.tcanvas = db.tcanvas || {}; db.tcGrades = db.tcGrades || {}; db.tcRubric = db.tcRubric || DEFAULT_TC_RUBRIC.map(c => ({...c})); }
+  db.tcanvas = db.tcanvas || {}; db.tcGrades = db.tcGrades || {}; db.tcRubric = db.tcRubric || DEFAULT_TC_RUBRIC.map(c => ({...c}));
+  db.mdteam = db.mdteam || {}; db.mdGrades = db.mdGrades || {}; db.mdRubric = db.mdRubric || DEFAULT_MD_RUBRIC.map(c => ({...c})); }
 
 function askConfirm(msg, yes, no, onYes){
   document.querySelectorAll(".ask").forEach(x => x.remove());
@@ -278,6 +319,14 @@ function ingest(name, text){
   const head = rows[0];
   if (head[0] === "항목" && rows[1] && rows[1][0] === "양식"){
     const form = rows[1][1];
+    if (isMdForm(form)){
+      const o = {}; rows.slice(1).forEach(r => o[r[0]] = r[1] ?? ""); o._file = name;
+      const t = o["조"], prev = db.mdteam[t];
+      if (!t) return {name, ok:false, why:"조가 적혀 있지 않음"};
+      if (prev && (prev["작성 시각"] || "") > (o["작성 시각"] || "")) return {name, ok:false, why:t + "의 더 최근 조 탐지표가 이미 있음"};
+      db.mdteam[t] = o;
+      return {name, ok:true, n:1, replaced:!!prev, md:true, who:t};
+    }
     if (!isTeamCanvas(form)) return {name, ok:false, why: /^개인캔버스/.test(form) ? "개인 캔버스는 채점하지 않음" : "양식이 다름 (" + form + ")"};
     const o = {}; rows.slice(1).forEach(r => o[r[0]] = r[1] ?? ""); o._file = name;
     const t = o["조"], prev = db.tcanvas[t];
@@ -314,9 +363,9 @@ async function readFiles(list){
   }
   save(); render();
   const ok = results.filter(r => r.ok), bad = results.filter(r => !r.ok);
-  const nt = ok.filter(r => r.team).length, nc = ok.filter(r => r.canvas).length, ni = ok.length - nt - nc;
-  if (nc && !ni && !nt) setView("w12"); else if (ok.length && !nc) setView("w11");
-  $("status").innerHTML = "파일 " + results.length + "개 중 " + ok.length + "개를 불러왔습니다" + (nt || nc ? " (" + [ni ? "개인 " + ni + "개" : "", nt ? "조 진단표 " + nt + "개" : "", nc ? "11/11 조 캔버스 " + nc + "개" : ""].filter(Boolean).join(", ") + ")" : "") + "." +
+  const nt = ok.filter(r => r.team).length, nc = ok.filter(r => r.canvas).length, nm = ok.filter(r => r.md).length, ni = ok.length - nt - nc - nm;
+  if (nm && !ni && !nt && !nc) setView("w14"); else if (nc && !ni && !nt) setView("w12"); else if (ok.length && !nc && !nm) setView("w11");
+  $("status").innerHTML = "파일 " + results.length + "개 중 " + ok.length + "개를 불러왔습니다" + (nt || nc || nm ? " (" + [ni ? "개인 " + ni + "개" : "", nt ? "조 진단표 " + nt + "개" : "", nc ? "11/11 조 캔버스 " + nc + "개" : "", nm ? "12/2 조 탐지표 " + nm + "개" : ""].filter(Boolean).join(", ") + ")" : "") + "." +
     (ok.some(r => r.replaced) ? " 다시 낸 파일은 새 파일로 바꿨습니다." : "") +
     (bad.length ? "<br><span class='bad'>불러오지 못한 파일: " + bad.map(r => esc(r.name) + " (" + esc(r.why) + ")").join(", ") + "</span>" : "");
 }
@@ -434,7 +483,7 @@ function render(){
   const fT = $("fTeam"), prev = fT.value;
   fT.innerHTML = "<option value=''>모든 조</option>" + allTeams(list).map(t => "<option>" + esc(t) + "</option>").join("");
   fT.value = [...fT.options].some(o => o.value === prev) ? prev : "";
-  renderActs(); renderRubric(); renderTeamsEval(); renderStudents(); renderW12(); renderTabs();
+  renderActs(); renderRubric(); renderTeamsEval(); renderStudents(); renderW12(); renderW14(); renderTabs();
 }
 function renderTeamsEval(){
   const fT = $("fTeam").value, ts = Object.keys(db.teamRows).sort((a, b) => teamNo(a) - teamNo(b)).filter(t => !fT || t === fT);
@@ -499,7 +548,7 @@ $("fTeam").onchange = () => { renderTeamsEval(); renderStudents(); };
 $("fState").onchange = renderStudents;
 $("fq").oninput = renderStudents;
 
-function renderRubric(){ rubricEditor("rubric", db.rubric, db.grades); rubricEditor("trubric", db.teamRubric, db.teamGrades); rubricEditor("tcrubric", db.tcRubric, db.tcGrades); }
+function renderRubric(){ rubricEditor("rubric", db.rubric, db.grades); rubricEditor("trubric", db.teamRubric, db.teamGrades); rubricEditor("tcrubric", db.tcRubric, db.tcGrades); rubricEditor("mdrubric", db.mdRubric, db.mdGrades); }
 function rubricEditor(boxId, list, grades){
   const box = $(boxId);
   box.innerHTML = "<b style='font-size:13px'>항목</b><b style='font-size:13px'>설명</b><b style='font-size:13px'>만점</b><span></span>" + list.map((c, i) =>
@@ -525,10 +574,11 @@ $("resetRubric").onclick = () => askConfirm("평가 기준을 기본 4개 항목
 // 12주차 기획 캔버스 (조 캔버스만 채점)
 function setView(v){ db.view = v; save(); renderTabs(); }
 function renderTabs(){
-  ["w11", "w12"].forEach(v => { $("v_" + v).classList.toggle("hidden", db.view !== v); $("tab_" + v).classList.toggle("on", db.view === v); $("tab_" + v).setAttribute("aria-selected", db.view === v); });
+  ["w11", "w12", "w14"].forEach(v => { $("v_" + v).classList.toggle("hidden", db.view !== v); $("tab_" + v).classList.toggle("on", db.view === v); $("tab_" + v).setAttribute("aria-selected", db.view === v); });
   const ns = students().length, nd = Object.keys(db.teamRows).length, nt = Object.keys(db.tcanvas).length;
   $("cnt_w11").textContent = ns || nd ? "학생 " + ns + " · 진단표 " + nd : "";
   $("cnt_w12").textContent = nt ? "조 캔버스 " + nt : "";
+  const nm = Object.keys(db.mdteam).length; $("cnt_w14").textContent = nm ? "조 탐지표 " + nm : "";
 }
 document.querySelectorAll(".tabs [data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
 const namesIn = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
@@ -616,6 +666,110 @@ $("exportTcAll").onclick = () => {
   download("조캔버스_전체.csv", [head.concat("파일")].concat(ts.map(t => head.map(k => db.tcanvas[t][k] ?? "").concat(db.tcanvas[t]._file))));
 };
 
+// 12/2 오정보 탐지 (조 탐지표만 채점)
+const MD = window.W14 || {claims: [], assign: {}, verdicts: []};
+const mdClaim = n => (MD.claims.find(c => c.no === Number(n)) || {}).text || "";
+const mdCards = o => String(o["맡은 카드"] || "").split(",").map(x => parseInt(x, 10)).filter(Boolean);
+function mdg(t){ return db.mdGrades[t] || (db.mdGrades[t] = {scores:[], comment:""}); }
+function mdDone(t){ const g = db.mdGrades[t]; return !!g && db.mdRubric.every((c, i) => g.scores[i] !== undefined && g.scores[i] !== ""); }
+function mdTotal(t){ const g = db.mdGrades[t]; return g ? db.mdRubric.reduce((a, c, i) => a + (Number(g.scores[i]) || 0), 0) : 0; }
+const mdMax = () => db.mdRubric.reduce((a, c) => a + Number(c.max || 0), 0);
+const mdTeams = () => Object.keys(db.mdteam).sort((a, b) => teamNo(a) - teamNo(b));
+function mdWarns(o){
+  const w = [], want = MD.assign[o["조"]];
+  if (want && want.join(", ") !== mdCards(o).join(", ")) w.push("배정 카드(" + want.join(", ") + ")와 다름");
+  if (Number(o["조원 탐지표 수"] || 0) < 2) w.push("모은 조원 탐지표 " + (o["조원 탐지표 수"] || 0) + "개");
+  if (mdCards(o).some(n => !String(o["카드 " + n + " 확인한 출처"] || "").trim())) w.push("출처 없는 카드 있음");
+  if (!/^https?:\/\//.test(String(o["현장 수집: 링크"] || "").trim())) w.push("현장 수집 링크 확인");
+  return w;
+}
+const mdPill = t => mdDone(t) ? mdTotal(t) + " / " + mdMax() : "<span class='pill'>안 함</span>";
+function deleteMd(t){
+  askConfirm(t + "의 조 탐지표와 조 점수를 지울까요?" + backupNote, "조 탐지표 지우기", "취소", () => { delete db.mdteam[t]; delete db.mdGrades[t]; save(); render(); $("status").textContent = t + "의 조 탐지표를 지웠습니다."; });
+}
+function renderW14Summary(){
+  const ts = mdTeams();
+  $("w14sum").innerHTML = ts.map(t => { const o = db.mdteam[t];
+    return "<tr><td><b>" + esc(t) + "</b></td><td>" + esc(o["맡은 카드"]) + "</td><td>" + esc(o["서기"]) + "</td><td>" + esc(o["조원"]) +
+      "</td><td>" + esc([o["현장 수집: 판정"], o["현장 수집: 유형"]].filter(Boolean).join(" · ")) + "</td><td>" + esc(dayOf(o["작성 시각"])) + "</td><td>" + mdPill(t) +
+      "</td><td><button class='btn danger small' data-delmd='" + esc(t) + "'>지우기</button></td></tr>"; }).join("") || "<tr><td colspan='8' class='empty'>불러온 조 탐지표가 없습니다.</td></tr>";
+  $("w14sum").querySelectorAll("[data-delmd]").forEach(b => b.onclick = () => deleteMd(b.dataset.delmd));
+  const w = [];
+  ts.forEach(t => mdWarns(db.mdteam[t]).forEach(x => w.push(t + ": " + x)));
+  const maxT = Math.max(0, ...ts.map(teamNo).filter(n => n < 99)), missing = Array.from({length: maxT}, (_, i) => (i + 1) + "조").filter(t => !db.mdteam[t]);
+  if (missing.length) w.push("아직 조 탐지표가 없는 조: " + missing.join(", "));
+  const nameTeams = {}; ts.forEach(t => namesIn(db.mdteam[t]["조원"]).forEach(n => (nameTeams[n] = nameTeams[n] || []).push(t)));
+  Object.entries(nameTeams).filter(([, v]) => v.length > 1).forEach(([n, v]) => w.push(n + ": 여러 조 탐지표에 이름이 있음 (" + v.join(", ") + ")"));
+  $("w14warns").innerHTML = w.map(x => "<li>" + esc(x) + "</li>").join("");
+  // 카드별 판정 모아 보기
+  $("w14cards").innerHTML = MD.claims.map(c => {
+    const by = {}, ty = {};
+    ts.forEach(t => { const o = db.mdteam[t]; if (!mdCards(o).includes(c.no)) return;
+      const v = o["카드 " + c.no + " 판정"] || "미기재"; (by[v] = by[v] || []).push(t);
+      const y = o["카드 " + c.no + " 유형"]; if (y) ty[y] = (ty[y] || 0) + 1; });
+    const keys = Object.keys(by);
+    return "<tr><td><b>" + c.no + "</b></td><td>" + esc(c.text) + "</td><td>" + (keys.length ? keys.map(v => "<span class='pill" + (keys.length > 1 ? " warn" : "") + "'>" + esc(v) + " " + by[v].length + "</span> <small>" + esc(by[v].join(", ")) + "</small>").join("<br>") : "<small>아직 없음</small>") +
+      "</td><td>" + esc(Object.entries(ty).map(([k, v]) => k + " " + v).join(", ")) + "</td></tr>";
+  }).join("");
+}
+function renderW14(){
+  renderW14Summary();
+  const ts = mdTeams(), sel = $("w14team"), prev = sel.value;
+  sel.innerHTML = "<option value=''>모든 조</option>" + ts.map(t => "<option>" + esc(t) + "</option>").join("");
+  sel.value = ts.includes(prev) ? prev : "";
+  $("w14count").textContent = ts.length ? "조 탐지표 " + ts.length + "개 · 채점 " + ts.filter(mdDone).length + "개" : "";
+  if (!ts.length){ $("mdlist").innerHTML = "<p class='empty'>조 탐지표 파일을 불러오면 카드 판정, 현장 수집, 정정 메시지와 조 채점 칸이 여기에 나옵니다. 먼저 보려면 '예시 데이터로 보기'를 누르세요.</p>"; return; }
+  $("mdlist").innerHTML = ts.filter(t => !sel.value || t === sel.value).map(t => {
+    const o = db.mdteam[t], g = mdg(t);
+    const cards = mdCards(o).map(n => "<div><b>" + n + "번 · " + esc(o["카드 " + n + " 판정"] || "-") + (o["카드 " + n + " 유형"] ? " · " + esc(o["카드 " + n + " 유형"]) : "") + "</b>" + esc(mdClaim(n)) +
+      "<span class='parts'>경고 신호: " + esc(o["카드 " + n + " 경고 신호"] || "-") + "\n출처: " + esc(o["카드 " + n + " 확인한 출처"] || "-") + "\n이유: " + esc(o["카드 " + n + " 판정 이유"] || "-") + "</span></div>").join("");
+    const crit = db.mdRubric.map((c, i) => {
+      const opts = ["<option value=''>-</option>"].concat(Array.from({length: Number(c.max) + 1}, (_, v) => "<option" + (String(g.scores[i]) === String(v) ? " selected" : "") + ">" + v + "</option>")).join("");
+      return "<div class='crit'><label for='mdg_" + esc(t) + "_" + i + "'>" + esc(c.name) + "<small>" + esc(c.desc) + "</small></label><select id='mdg_" + esc(t) + "_" + i + "' data-md='" + esc(t) + "' data-i='" + i + "'>" + opts + "</select></div>";
+    }).join("");
+    const url = String(o["현장 수집: 링크"] || "").trim();
+    return "<div class='team cv'><div><div class='who'><b>" + esc(t) + "</b><span>카드 " + esc(o["맡은 카드"]) + " · 서기 " + esc(o["서기"]) + " · 조원 " + esc(o["조원"]) + " · " + esc(dayOf(o["작성 시각"])) + "</span>" +
+      mdWarns(o).map(x => "<span class='pill warn'>" + esc(x) + "</span>").join("") + "<button class='btn danger small' data-delmd='" + esc(t) + "'>조 탐지표 지우기</button></div>" +
+      "<div class='ths'>" + cards + "</div>" +
+      "<h3 style='font-size:15px;color:var(--head);margin:14px 0 0'>현장 수집 1건</h3>" +
+      dlRows([["고른 이유", o["현장 수집: 고른 이유"]], ["어디서", o["현장 수집: 어디서"]], ["주장", o["현장 수집: 주장"]], ["판정 · 유형", [o["현장 수집: 판정"], o["현장 수집: 유형"]].filter(Boolean).join(" · ")],
+        ["경고 신호", o["현장 수집: 경고 신호"]], ["확인한 출처", o["현장 수집: 확인한 출처"]], ["확산 단서", o["현장 수집: 확산 단서"]], ["피해 가능성", o["현장 수집: 피해 가능성"]]]) +
+      (/^https?:\/\//.test(url) ? "<p style='font-size:13px;margin:6px 0 0'><a href='" + esc(url) + "' target='_blank' rel='noopener noreferrer'>게시물 열기</a> <small style='color:var(--muted)'>" + esc(url) + "</small></p>" : (url ? "<p style='font-size:13px;margin:6px 0 0'>링크: " + esc(url) + "</p>" : "")) +
+      "<div class='diffbox final'><b>정정 메시지 (진실 샌드위치)</b>① " + esc(o["정정 ① 사실 먼저"] || "-") + "\n② " + esc(o["정정 ② 오정보 경고와 이유"] || "-") + "\n③ " + esc(o["정정 ③ 다시 사실과 행동"] || "-") + "</div>" +
+      "<div class='diffbox'><b>사전 반박 한 줄</b>" + esc(o["사전 반박 한 줄"] || "-") + "</div>" +
+      "<div class='diffbox'><b>보낼 대상·채널</b>" + esc(o["보낼 대상·채널"] || "-") + "</div>" +
+      (o["스스로 점검"] ? "<div class='diffbox'><b>스스로 점검</b>" + esc(o["스스로 점검"]) + "</div>" : "") +
+      (String(o["AI 점검 원문"] || "").trim() ? "<div class='diffbox'><b>AI 점검에서 고친 점</b>" + esc(o["AI 점검에서 고친 점"] || "-") + "</div><details><summary>AI 점검 원문 보기" + (o["사용한 AI"] ? " (" + esc(o["사용한 AI"]) + ")" : "") + "</summary><div class='ai'>" + md(o["AI 점검 원문"]) + "</div></details>" : "") +
+      (o["조원 탐지표"] ? "<details><summary>서기가 모은 조원 탐지표 보기</summary><div class='ai' style='white-space:pre-wrap'>" + esc(o["조원 탐지표"]) + "</div></details>" : "") + "</div>" +
+      "<div class='grade'>" + crit + "<label for='mdc_" + esc(t) + "' style='font-size:14px'>조 코멘트</label><textarea id='mdc_" + esc(t) + "' data-md='" + esc(t) + "'>" + esc(g.comment) + "</textarea>" +
+      "<div class='total' data-mdtotal='" + esc(t) + "'>합계 " + mdTotal(t) + " / " + mdMax() + "</div></div></div>";
+  }).join("") || "<p class='empty'>고른 조의 조 탐지표가 없습니다.</p>";
+  $("mdlist").querySelectorAll("[data-delmd]").forEach(b => b.onclick = () => deleteMd(b.dataset.delmd));
+  $("mdlist").querySelectorAll("select[data-md]").forEach(el => el.onchange = () => {
+    const t = el.dataset.md; mdg(t).scores[+el.dataset.i] = el.value === "" ? "" : Number(el.value); save();
+    $("mdlist").querySelector("[data-mdtotal='" + CSS.escape(t) + "']").textContent = "합계 " + mdTotal(t) + " / " + mdMax();
+    renderW14Summary(); $("w14count").textContent = "조 탐지표 " + mdTeams().length + "개 · 채점 " + mdTeams().filter(mdDone).length + "개";
+  });
+  $("mdlist").querySelectorAll("textarea[data-md]").forEach(el => el.oninput = () => { mdg(el.dataset.md).comment = el.value; save(); });
+}
+$("w14team").onchange = renderW14;
+$("addMdCrit").onclick = () => { db.mdRubric.push({name:"새 항목", desc:"", max:5}); save(); render(); };
+$("resetMdRubric").onclick = () => askConfirm("조 탐지표 평가 기준을 기본 4개 항목으로 되돌릴까요? 넣은 점수는 순서대로 남습니다.", "되돌리기", "취소", () => { db.mdRubric = DEFAULT_MD_RUBRIC.map(c => ({...c})); save(); render(); });
+$("exportW14Grades").onclick = () => {
+  const ts = mdTeams();
+  if (!ts.length){ $("status").textContent = "불러온 조 탐지표가 없습니다."; return; }
+  const rows = [["조","이름","맡은 카드"].concat(db.mdRubric.map(c => c.name + "(" + c.max + ")"), ["합계(" + mdMax() + ")","조 코멘트","확인 필요"])];
+  ts.forEach(t => { const o = db.mdteam[t], g = db.mdGrades[t] || {scores:[], comment:""}, w = mdWarns(o).concat(mdDone(t) ? [] : ["채점 안 함"]).join("; ");
+    (namesIn(o["조원"]).length ? namesIn(o["조원"]) : [""]).forEach(n => rows.push([t, n, o["맡은 카드"]].concat(db.mdRubric.map((c, i) => g.scores[i] ?? ""), [mdTotal(t), g.comment, w]))); });
+  download("오정보탐지_성적.csv", rows);
+};
+$("exportMdAll").onclick = () => {
+  const ts = mdTeams();
+  if (!ts.length){ $("status").textContent = "불러온 조 탐지표가 없습니다."; return; }
+  const head = [...new Set(ts.flatMap(t => Object.keys(db.mdteam[t])))].filter(k => k !== "_file");
+  download("오정보탐지_전체.csv", [head.concat("파일")].concat(ts.map(t => head.map(k => db.mdteam[t][k] ?? "").concat(db.mdteam[t]._file))));
+};
+
 // 내보내기
 $("exportGrades").onclick = () => {
   const list = students(); if (!list.length){ $("status").textContent = "불러온 개인 기록이 없습니다."; return; }
@@ -633,7 +787,7 @@ $("exportAll").onclick = () => {
   const head = Object.keys(db.rows[0]).filter(k => k !== "_file");
   download("정보접촉기록_전체.csv", [head.concat("파일")].concat(db.rows.map(r => head.map(k => r[k]).concat(r._file))));
 };
-$("clear").onclick = () => askConfirm("불러온 모든 활동의 제출 기록과 점수·코멘트를 지울까요? 평가 기준은 남습니다." + backupNote, "모두 지우기", "취소", () => { db.rows = []; db.grades = {}; db.teamRows = {}; db.teamGrades = {}; db.tcanvas = {}; db.tcGrades = {}; save(); render(); $("status").textContent = "지웠습니다."; });
+$("clear").onclick = () => askConfirm("불러온 모든 활동의 제출 기록과 점수·코멘트를 지울까요? 평가 기준은 남습니다." + backupNote, "모두 지우기", "취소", () => { db.rows = []; db.grades = {}; db.teamRows = {}; db.teamGrades = {}; db.tcanvas = {}; db.tcGrades = {}; db.mdteam = {}; db.mdGrades = {}; save(); render(); $("status").textContent = "지웠습니다."; });
 
 // 예시 데이터 (화면 확인용, 실제 학생 아님)
 $("demo").onclick = () => {
@@ -660,8 +814,18 @@ $("demo").onclick = () => {
   if (!db.tcanvas["3조"] || db.tcanvas["3조"]._file === "예시.csv") db.tcanvas["3조"] = tcm("3조", "예시학생 바", "예시학생 바, 예시학생 마, 예시학생 사", 3,
     "### 1. 캠페인 개요\n| 항목 | 내용 |\n|---|---|\n| 캠페인 이름 | (예시) 통학 10분 루틴 |\n\n### 2. 실행 활동 3개\n- (예시) 정류장 QR [HBM: 행동 계기]", "(예시) '통학 10분 루틴' 캠페인: 버스 정류장 QR, 선배 숏폼 3편, 2주 출석 체크");
   if (!db.tcanvas["1조"] || db.tcanvas["1조"]._file === "예시.csv") db.tcanvas["1조"] = tcm("1조", "예시학생 아", "예시학생 아", 1, "", "(예시) AI 없이 조가 직접 쓴 최종안");
+  if (!db.mdteam["2조"] || db.mdteam["2조"]._file === "예시.csv"){
+    const o = {"양식":"오정보탐지 v1","조":"2조","맡은 카드":(MD.assign["2조"] || [2, 4, 5, 8]).join(", "),"서기":"예시학생 차","조원":"예시학생 차, 예시학생 카, 예시학생 타","조원 탐지표 수":"3"};
+    (MD.assign["2조"] || [2, 4, 5, 8]).forEach((n, k) => { o["카드 " + n + " 주장"] = mdClaim(n); o["카드 " + n + " 판정"] = k === 3 ? "판단 보류" : "오도하는 내용"; o["카드 " + n + " 유형"] = k === 3 ? "" : "오도하는 내용";
+      o["카드 " + n + " 경고 신호"] = "(예시) 단정 표현"; o["카드 " + n + " 확인한 출처"] = k === 1 ? "" : "(예시) 기관 보도자료"; o["카드 " + n + " 판정 이유"] = "(예시) 출처와 비교한 이유"; });
+    Object.assign(o, {"현장 수집: 고른 이유":"(예시) 조회수가 가장 많다","현장 수집: 어디서":"유튜브 쇼츠","현장 수집: 링크":"https://example.com/shorts","현장 수집: 주장":"(예시) 이 차를 마시면 혈당약을 끊어도 된다","현장 수집: 판정":"허위·근거 없음","현장 수집: 유형":"날조",
+      "현장 수집: 경고 신호":"(예시) 약 대신, 판매 링크","현장 수집: 확인한 출처":"(예시) 국가건강정보포털 당뇨 관리","현장 수집: 확산 단서":"(예시) 조회 120만, 구매 링크 고정 댓글","현장 수집: 피해 가능성":"(예시) 당뇨 환자가 약을 끊을 수 있다",
+      "정정 ① 사실 먼저":"(예시) 혈당약은 의사와 상의해 처방대로 드셔야 합니다.","정정 ② 오정보 경고와 이유":"(예시) '약 대신'이라는 말은 근거 없이 판매로 이끄는 수법입니다.","정정 ③ 다시 사실과 행동":"(예시) 차는 약을 대신할 수 없습니다. 복용을 바꾸려면 먼저 주치의와 상의하세요.",
+      "사전 반박 한 줄":"(예시) '약 대신'과 구매 링크가 함께 있으면 먼저 의심하세요","보낼 대상·채널":"(예시) 영상 댓글의 환자 가족, 같은 쇼츠 댓글","스스로 점검":"","AI 점검에서 고친 점":"","사용한 AI":"","AI 점검 원문":"","작성 시각":"2026-12-02T06:10:00Z","조원 탐지표":"(예시)", _file:"예시.csv"});
+    db.mdteam["2조"] = o;
+  }
   save(); render();
-  $("status").textContent = "11/4 예시(학생 4명, 조 진단표 2개)와 11/11 예시(조 캔버스 2개)를 불러왔습니다. 이름이 '예시학생'인 기록은 화면 확인용이며, '이 날짜 활동 지우기'나 '모든 기록 지우기'로 지울 수 있습니다.";
+  $("status").textContent = "11/4 예시(학생 4명, 조 진단표 2개), 11/11 예시(조 캔버스 2개), 12/2 예시(조 탐지표 1개)를 불러왔습니다. 이름이 '예시학생'인 기록은 화면 확인용이며, '이 날짜 활동 지우기'나 '모든 기록 지우기'로 지울 수 있습니다.";
 };
 
 // AI 원문 표시 (학생 페이지와 같은 규칙)

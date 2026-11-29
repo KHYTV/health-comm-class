@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 오정보 탐지표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f5145;--green2:#2e6b5c;--head:#1f5145;--gold:#b5781f;--gold2:#e9b45a;--mint:#e6efec;--beige:#f3e6cf;--ink:#1d2b27;--muted:#5d6f69;--line:#d5e0dc;--bg:#fbfaf6;--card:#ffffff;--field:#ffffff;--zebra:#f5f8f7;--on:#ffffff;--err:#b23b2e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--green:#2f7a66;--green2:#7cc4ad;--head:#9fd8c5;--gold:#e0a54e;--gold2:#f0c274;--mint:#1f2e2a;--beige:#3a3123;--ink:#e3ece8;--muted:#9fb3ac;--line:#2f403b;--bg:#111816;--card:#18221f;--field:#1d2925;--zebra:#1b2623;--on:#ffffff;--err:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--green:#2f7a66;--green2:#7cc4ad;--head:#9fd8c5;--gold:#e0a54e;--gold2:#f0c274;--mint:#1f2e2a;--beige:#3a3123;--ink:#e3ece8;--muted:#9fb3ac;--line:#2f403b;--bg:#111816;--card:#18221f;--field:#1d2925;--zebra:#1b2623;--on:#ffffff;--err:#ff8a7a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 64px}
+.eyebrow{color:var(--gold);font-weight:700;font-size:13px}
+h1{color:var(--head);font-size:28px;margin:4px 0 18px}
+@media (max-width:640px){h1{font-size:23px;word-break:keep-all}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:20px}
+.step{min-width:0;padding:8px 10px;border-radius:8px;background:var(--mint);color:var(--muted);font:inherit;font-size:13px;font-weight:500;border:0;text-align:left;cursor:pointer}
+.step b{display:block;font-size:18px;color:var(--gold)}
+.step.on{background:var(--green);color:var(--on)}.step.on b{color:var(--gold2)}
+.step.done{background:var(--beige);color:var(--ink)}
+@media (max-width:640px){.step{font-size:11px;padding:6px}.step b{font-size:15px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:20px;color:var(--head)}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
+label small{color:var(--muted);font-weight:400}
+input[type=text],input[type=url],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--field);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--green2);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.row{grid-template-columns:1fr}}
+.btn{border:0;border-radius:8px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:var(--on);text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--head);border:1px solid var(--head)}
+.btn.gold{background:var(--gold)}
+.linkbtn{border:0;background:none;color:var(--green2);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:0}
+.actions{display:flex;gap:8px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.err{color:var(--err);font-size:14px;margin-top:8px;min-height:1em}
+.claimpick{display:grid;gap:8px}
+.claimpick button{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;font-size:15px}
+.claimpick button b{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--mint);color:var(--head);display:flex;align-items:center;justify-content:center}
+.claimpick button.on{border-color:var(--green);background:var(--mint)}
+.claimpick button.on b{background:var(--green);color:var(--on)}
+.tools{background:var(--mint);border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 6px}
+.tools b{color:var(--head)}
+.tools a{color:var(--green2);margin-right:10px;white-space:nowrap}
+.cpanel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cpanel h3{margin:0 0 2px;color:var(--head);font-size:16px;display:flex;gap:8px}
+.cpanel h3 b{flex:0 0 auto;width:26px;height:26px;border-radius:7px;background:var(--green);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{margin:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500;cursor:pointer;background:var(--field)}
+.seg input{accent-color:var(--green)}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:4px 0;font-size:14px}
+.checks input{margin-top:5px}
+.canvas{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.canvas th{background:var(--green);color:var(--on);text-align:left;padding:8px;font-weight:500}
+.canvas td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;white-space:pre-wrap;word-break:break-word}
+.canvas td:first-child{font-weight:700;color:var(--head);width:30%}
+.canvas tr:nth-child(even) td{background:var(--zebra)}
+.sharebox{background:var(--mint);border-radius:10px;padding:14px;margin-top:16px}
+.sharebox h3{margin:0 0 4px;font-size:16px;color:var(--head)}
+.sharebox code{display:block;word-break:break-all;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;margin:8px 0;max-height:96px;overflow:auto;user-select:all}
+.sharebox .links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.aside{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.ask{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2px solid var(--green);box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ask p{margin:0;font-weight:500}
+.btn:focus-visible,.step:focus-visible,.claimpick button:focus-visible,.linkbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1>내 오정보 탐지표</h1>
+
+  <div class="steps">
+    <button class="step" data-s="1"><b>1</b>조·맡을 카드</button>
+    <button class="step" data-s="2"><b>2</b>카드 판정</button>
+    <button class="step" data-s="3"><b>3</b>현장 수집</button>
+    <button class="step" data-s="4"><b>4</b>공유</button>
+  </div>
+
+  <section class="card" id="s1">
+    <h2>조와 나, 내가 맡을 카드</h2>
+    <p class="hint">각자 자기 휴대폰이나 노트북으로 씁니다. 다 쓰면 공유 코드를 조 단톡방에 보내고, 서기가 코드를 모아 조 토론판에서 정리합니다. 개인 파일은 제출하지 않습니다.</p>
+    <div class="row">
+      <div><label for="team">우리 조</label><select id="team"></select></div>
+      <div><label for="name">이름</label><input type="text" id="name" placeholder="예: 김민지" autocomplete="name"></div>
+    </div>
+    <label>내가 맡을 주장 카드 <small>조원끼리 나눠 한두 장씩 맡으세요. 한 카드를 두 사람이 따로 확인해도 좋습니다.</small></label>
+    <div class="claimpick" id="claimpick"><p class="hint" style="margin:0">우리 조를 고르면 카드가 나옵니다.</p></div>
+    <div class="err" id="e1"></div>
+    <div class="actions"><a class="linkbtn" href="index.html">카드와 탐지 도구 다시 보기</a><button class="btn" data-next="2">다음: 카드 판정</button></div>
+  </section>
+
+  <section class="card hidden" id="s2">
+    <h2>주장 카드 판정</h2>
+    <p class="hint">카드 안에서 판단하지 말고 <b>새 탭을 열어</b> 출처를 확인하세요(측면 읽기). 판정의 근거가 된 기관·기사·원자료를 꼭 적습니다. 사실인 카드도 있습니다.</p>
+    <div class="tools" id="tools"></div>
+    <div id="cpanels"></div>
+    <div class="err" id="e2"></div>
+    <div class="actions"><button class="btn ghost" data-go="1">이전</button><button class="btn" data-next="3">다음: 현장 수집</button></div>
+  </section>
+
+  <section class="card hidden" id="s3">
+    <h2>현장 수집 후보 1건</h2>
+    <p class="hint">유튜브·숏폼·인스타그램·커뮤니티에서 실제 건강 오정보로 보이는 게시물 1건을 찾아 탐지표를 씁니다. 조원 후보 가운데 하나를 서기가 골라 조 탐지표로 정리합니다. 개인정보가 보이지 않게 하고, 링크를 꼭 남기세요.</p>
+    <div class="row">
+      <div><label for="f_pf">어디서 봤나</label><select id="f_pf"></select></div>
+      <div><label for="f_url">링크</label><input type="url" id="f_url" placeholder="https://"></div>
+    </div>
+    <label for="f_claim">무엇을 주장하나 <small>한두 문장으로 요약</small></label>
+    <textarea id="f_claim" style="min-height:60px"></textarea>
+    <label>판정</label><div class="seg" id="f_v"></div>
+    <label for="f_ty">유형 <small>7가지 중</small></label><select id="f_ty"></select>
+    <label>발견한 경고 신호</label><div class="checks" id="f_sg"></div>
+    <label for="f_src">확인한 출처 <small>기관·기사·원자료 이름과 링크</small></label>
+    <textarea id="f_src" style="min-height:60px"></textarea>
+    <label for="f_spread">확산 단서 <small>조회수·좋아요·댓글 분위기·공유 경로·판매 링크</small></label>
+    <textarea id="f_spread" style="min-height:60px"></textarea>
+    <label for="f_harm">피해 가능성 <small>누가, 어떤 행동을 하게 될까</small></label>
+    <textarea id="f_harm" style="min-height:60px"></textarea>
+    <div class="err" id="e3"></div>
+    <div class="actions"><button class="btn ghost" data-go="2">이전</button><button class="btn" data-next="4">다음: 공유</button></div>
+  </section>
+
+  <section class="card hidden" id="s4">
+    <h2>내 탐지표 공유</h2>
+    <table class="canvas"><thead><tr><th>항목</th><th>내가 쓴 내용</th></tr></thead><tbody id="canvas"></tbody></table>
+    <div class="err" id="e4"></div>
+    <div class="sharebox" id="sharebox">
+      <h3>조 토론용 공유 코드</h3>
+      <p class="hint" style="margin:0">아래 코드를 복사해 조 단톡방에 붙여 넣으세요. 서기가 코드를 모아 조 토론판에서 정리합니다. 코드에는 조, 이름, 내 탐지표 내용이 들어갑니다.</p>
+      <code id="sharecode"></code>
+      <div class="links"><button class="btn gold" id="copycode">공유 코드 복사</button><a class="btn ghost" id="toteam" href="team-board.html">서기라면: 조 토론판 열기</a></div>
+      <p class="hint" id="codemsg" style="margin:6px 0 0"></p>
+    </div>
+    <div class="aside"><button class="linkbtn" id="reset">이 기기의 내 탐지표 지우고 처음부터</button></div>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.W14, TEAMS = Object.keys(D.assign);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const claim = n => D.claims.find(c => c.no === n);
+function askConfirm(msg, yesLabel, noLabel, onYes){
+  document.querySelectorAll(".ask").forEach(x => x.remove());
+  const bar = document.createElement("div"); bar.className = "ask"; bar.setAttribute("role", "alertdialog");
+  const p = document.createElement("p"); p.textContent = msg;
+  const y = document.createElement("button"); y.className = "btn"; y.textContent = yesLabel;
+  const n = document.createElement("button"); n.className = "btn ghost"; n.textContent = noLabel;
+  y.onclick = () => { bar.remove(); onYes && onYes(); }; n.onclick = () => bar.remove();
+  bar.append(p, y, n); document.body.appendChild(bar); y.focus();
+}
+function b64url(str){ const b = new TextEncoder().encode(str); let bin = ""; b.forEach(x => bin += String.fromCharCode(x)); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function copyText(text, selectEl, msgEl, okMsg){
+  let p; try { p = navigator.clipboard.writeText(text); } catch(e){ p = Promise.reject(e); }
+  return p.then(() => { msgEl.textContent = okMsg; return true; }).catch(() => {
+    if (selectEl){ const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    msgEl.textContent = "자동 복사가 막혀 글을 선택해 두었습니다. Ctrl+C(휴대폰은 길게 눌러 복사)로 복사하세요.";
+    return false;
+  });
+}
+const FIELD_IDS = ["f_pf","f_url","f_claim","f_ty","f_src","f_spread","f_harm"];
+const fresh = () => ({v:1, team:"", name:"", pick:[], cards:{}, f:{sg:[]}, step:1});
+let st = fresh();
+function save(){ try{ localStorage.setItem("mdcanvas", JSON.stringify(st)); }catch(e){} }
+function load(){ try{ const v = JSON.parse(localStorage.getItem("mdcanvas")); if (v && v.v === 1) st = Object.assign(fresh(), v); }catch(e){} }
+const fv = k => String(st.f[k] || "").trim();
+const cardOf = n => st.cards[n] || (st.cards[n] = {v:"", ty:"", sg:[], src:"", url:"", why:""});
+
+function show(n){
+  st.step = n; save();
+  for (let i = 1; i <= 4; i++) $("s" + i).classList.toggle("hidden", i !== n);
+  document.querySelectorAll(".step").forEach(el => { const s = +el.dataset.s; el.className = "step" + (s === n ? " on" : s < n ? " done" : ""); });
+  if (n === 2) renderCards();
+  if (n === 4) renderSummary();
+  window.scrollTo(0, 0);
+}
+function cardGap(n){
+  const c = cardOf(n);
+  return !c.v ? n + "번 카드의 판정을 골라 주세요." : (c.v !== "사실" && !c.ty) ? n + "번 카드의 유형을 골라 주세요." : !String(c.src).trim() ? n + "번 카드에서 확인한 출처를 적어 주세요." : !String(c.why).trim() ? n + "번 카드의 판정 이유를 적어 주세요." : "";
+}
+const CHECK = {
+  1: () => !st.team ? "우리 조를 골라 주세요." : !st.name ? "이름을 적어 주세요." : !st.pick.length ? "맡을 카드를 하나 이상 골라 주세요." : "",
+  2: () => st.pick.map(cardGap).find(Boolean) || "",
+  3: () => !fv("f_url") ? "현장 수집 게시물의 링크를 적어 주세요." : !fv("f_claim") ? "무엇을 주장하는지 적어 주세요." : !st.f.v ? "판정을 골라 주세요." : !fv("f_src") ? "확인한 출처를 적어 주세요." : !fv("f_spread") ? "확산 단서를 적어 주세요." : ""
+};
+document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { const from = +b.dataset.next - 1, msg = CHECK[from](); $("e" + from).textContent = msg; if (!msg) show(+b.dataset.next); });
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(+b.dataset.go));
+document.querySelectorAll(".step").forEach(b => b.onclick = () => show(+b.dataset.s));
+
+// 1. 조와 맡을 카드
+function renderTeam(){
+  $("eyebrow").textContent = D.label + " · " + D.title + (st.team ? " · " + st.team : "");
+  const nums = st.team ? D.assign[st.team] : [];
+  if (!nums.length){ $("claimpick").innerHTML = "<p class='hint' style='margin:0'>우리 조를 고르면 카드가 나옵니다.</p>"; return; }
+  st.pick = st.pick.filter(n => nums.includes(n));
+  $("claimpick").innerHTML = nums.map(n => "<button type='button' data-n='" + n + "' class='" + (st.pick.includes(n) ? "on" : "") + "' aria-pressed='" + st.pick.includes(n) + "'><b>" + n + "</b><span>" + esc(claim(n).text) + "</span></button>").join("");
+  $("claimpick").querySelectorAll("button").forEach(b => b.onclick = () => {
+    const n = +b.dataset.n, k = st.pick.indexOf(n);
+    if (k >= 0) st.pick.splice(k, 1); else st.pick.push(n);
+    st.pick.sort((a, c) => a - c); save(); renderTeam();
+  });
+}
+$("team").onchange = () => { st.team = $("team").value; save(); renderTeam(); };
+$("name").addEventListener("input", () => { st.name = $("name").value.trim(); save(); });
+
+// 2. 카드 판정
+$("tools").innerHTML = "<b>새 탭에서 확인:</b> " + D.tools.map(t => "<a href='" + esc(t[1]) + "' target='_blank' rel='noopener'>" + esc(t[0]) + "</a>").join("") + "<br><b>SIFT</b> " + D.sift.map(s => esc(s[0])).join(" → ");
+const typeOpts = sel => "<option value=''>유형 고르기</option>" + D.types.map(t => "<option" + (t[0] === sel ? " selected" : "") + " value='" + esc(t[0]) + "'>" + esc(t[0]) + " · " + esc(t[1]) + "</option>").join("");
+function renderCards(){
+  $("cpanels").innerHTML = st.pick.map(n => { const c = cardOf(n);
+    return "<div class='cpanel'><h3><b>" + n + "</b><span>" + esc(claim(n).text) + "</span></h3>" +
+      "<label>판정</label><div class='seg'>" + D.verdicts.map(v => "<label><input type='radio' name='v" + n + "' value='" + esc(v) + "'" + (c.v === v ? " checked" : "") + " data-n='" + n + "' data-k='v'>" + esc(v) + "</label>").join("") + "</div>" +
+      "<label for='ty" + n + "'>유형</label><select id='ty" + n + "' data-n='" + n + "' data-k='ty'>" + typeOpts(c.ty) + "</select>" +
+      "<label>발견한 경고 신호 <small>있는 것만</small></label><div class='checks'>" + D.signals.map((s, i) => "<label><input type='checkbox' data-n='" + n + "' data-sg='" + i + "'" + (c.sg.includes(i) ? " checked" : "") + ">" + esc(s) + "</label>").join("") + "</div>" +
+      "<div class='row'><div><label for='src" + n + "'>확인한 출처 <small>기관·기사·원자료 이름</small></label><input type='text' id='src" + n + "' data-n='" + n + "' data-k='src' value='" + esc(c.src) + "' placeholder='예: 식약처 보도자료(날짜)'></div>" +
+      "<div><label for='url" + n + "'>출처 링크</label><input type='url' id='url" + n + "' data-n='" + n + "' data-k='url' value='" + esc(c.url) + "' placeholder='https://'></div></div>" +
+      "<label for='why" + n + "'>판정 이유 <small>출처가 무엇이라고 하는가, 카드의 어느 부분이 틀리거나 맞는가</small></label><textarea id='why" + n + "' data-n='" + n + "' data-k='why' style='min-height:60px'>" + esc(c.why) + "</textarea></div>"; }).join("");
+  $("cpanels").querySelectorAll("[data-k]").forEach(el => {
+    const h = () => { const c = cardOf(+el.dataset.n); c[el.dataset.k] = el.value;
+      if (el.dataset.k === "v" && el.value === "사실"){ c.ty = "해당 없음"; const s = $("ty" + el.dataset.n); if (s) s.value = "해당 없음"; }
+      save(); };
+    el.addEventListener(el.type === "radio" || el.tagName === "SELECT" ? "change" : "input", h);
+  });
+  $("cpanels").querySelectorAll("[data-sg]").forEach(el => el.onchange = () => { const c = cardOf(+el.dataset.n), i = +el.dataset.sg;
+    c.sg = el.checked ? [...new Set(c.sg.concat(i))].sort((a, b) => a - b) : c.sg.filter(x => x !== i); save(); });
+}
+
+// 3. 현장 수집
+$("f_pf").innerHTML = "<option value=''>고르기</option>" + D.platforms.map(p => "<option>" + esc(p) + "</option>").join("");
+$("f_ty").innerHTML = typeOpts("");
+$("f_v").innerHTML = D.verdicts.map(v => "<label><input type='radio' name='fv' value='" + esc(v) + "'>" + esc(v) + "</label>").join("");
+$("f_sg").innerHTML = D.signals.map((s, i) => "<label><input type='checkbox' data-fsg='" + i + "'>" + esc(s) + "</label>").join("");
+FIELD_IDS.forEach(id => $(id).addEventListener($(id).tagName === "SELECT" ? "change" : "input", () => { st.f[id] = $(id).value; save(); }));
+document.querySelectorAll("input[name=fv]").forEach(x => x.onchange = () => { st.f.v = x.value; if (x.value === "사실"){ st.f.f_ty = "해당 없음"; $("f_ty").value = "해당 없음"; } save(); });
+$("f_sg").querySelectorAll("input").forEach(x => x.onchange = () => { st.f.sg = [...$("f_sg").querySelectorAll("input")].filter(y => y.checked).map(y => +y.dataset.fsg); save(); });
+
+// 4. 공유
+const sgText = a => (a || []).map(i => D.signals[i]).filter(Boolean).join(" / ");
+function rows(){
+  const r = [];
+  st.pick.forEach(n => { const c = cardOf(n);
+    r.push([n + "번 카드", claim(n).text + "\n판정: " + (c.v || "") + " · 유형: " + (c.ty || "") + "\n경고 신호: " + (sgText(c.sg) || "없음") + "\n출처: " + (c.src || "") + (c.url ? " " + c.url : "") + "\n이유: " + (c.why || "")]); });
+  r.push(["현장 수집 후보", [fv("f_pf"), fv("f_url")].filter(Boolean).join(" · ") + "\n주장: " + fv("f_claim") + "\n판정: " + (st.f.v || "") + " · 유형: " + fv("f_ty") + "\n경고 신호: " + (sgText(st.f.sg) || "없음") +
+    "\n출처: " + fv("f_src") + "\n확산 단서: " + fv("f_spread") + "\n피해 가능성: " + fv("f_harm")]);
+  return r;
+}
+function firstGap(){ for (let i = 1; i <= 3; i++){ const m = CHECK[i](); if (m) return [i, m]; } return null; }
+function shareCode(){
+  const f = {}; FIELD_IDS.forEach(k => f[k.slice(2)] = fv(k)); f.v = st.f.v || ""; f.sg = st.f.sg || [];
+  return D.codePrefix + b64url(JSON.stringify({t: st.team, n: st.name, at: Date.now(),
+    cards: st.pick.map(n => { const c = cardOf(n); return {no: n, v: c.v, ty: c.ty, sg: c.sg, src: String(c.src).trim(), url: String(c.url).trim(), why: String(c.why).trim()}; }), field: f}));
+}
+function renderSummary(){
+  $("canvas").innerHTML = rows().map(r => "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td></tr>").join("");
+  const gap = firstGap();
+  $("sharebox").classList.toggle("hidden", !!gap);
+  $("e4").textContent = gap ? gap[1] + " (" + gap[0] + "단계) 다 채우면 공유 코드가 나옵니다." : "";
+  if (!gap){ $("sharecode").textContent = shareCode(); $("toteam").href = "team-board.html?team=" + encodeURIComponent(st.team); }
+}
+$("copycode").onclick = () => copyText($("sharecode").textContent, $("sharecode"), $("codemsg"), "복사했습니다. 조 단톡방에 붙여 넣으세요.");
+$("reset").onclick = () => askConfirm("이 기기에 쓴 내 탐지표를 모두 지우고 처음부터 쓸까요?", "지우고 새로 쓰기", "취소", () => { const keep = {team: st.team, name: st.name}; st = Object.assign(fresh(), keep); save(); fill(); show(1); });
+
+// 시작
+function fill(){
+  $("team").value = st.team; $("name").value = st.name;
+  FIELD_IDS.forEach(id => $(id).value = st.f[id] || "");
+  document.querySelectorAll("input[name=fv]").forEach(x => x.checked = x.value === st.f.v);
+  $("f_sg").querySelectorAll("input").forEach(x => x.checked = (st.f.sg || []).includes(+x.dataset.fsg));
+  renderTeam();
+}
+$("team").innerHTML = "<option value=''>우리 조를 고르세요</option>" + TEAMS.map(t => "<option>" + t + "</option>").join("");
+load();
+if (st.team && !TEAMS.includes(st.team)) st.team = "";
+const pTeam = new URLSearchParams(location.search).get("team") || "";
+const hasWork = () => st.pick.length || Object.keys(st.cards).length || fv("f_claim");
+if (TEAMS.includes(pTeam) && pTeam !== st.team){
+  if (st.team && hasWork()){
+    setTimeout(() => askConfirm("이 기기에 " + st.team + " 탐지표가 있습니다. " + pTeam + " 탐지표를 새로 쓸까요?", "새로 쓰기", "기존 탐지표 보기",
+      () => { const keep = {name: st.name}; st = Object.assign(fresh(), keep, {team: pTeam}); save(); fill(); show(1); }), 0);
+  } else { st.team = pTeam; st.step = 1; save(); }
+}
+fill();
+show(st.team ? st.step || 1 : 1);
+</script>
+</body>
+</html>
