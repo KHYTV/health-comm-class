@@ -39,6 +39,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--green2);border-c
 .actions{display:flex;gap:8px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
 .err{color:var(--err);font-size:14px;margin-top:8px;min-height:1em}
 .claimpick{display:grid;gap:8px}
+.claimpick .topic{border:1px solid var(--green);background:var(--mint);border-radius:10px;padding:10px 12px}
+.claimpick .tname{display:block;font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px}
+.claimpick .topic div{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.claimpick .topic b{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--green);color:var(--on);display:flex;align-items:center;justify-content:center}
+.toolsbox{margin-top:12px;font-size:14px}.toolsbox summary{cursor:pointer;color:var(--head);font-weight:700}
+.toolsbox ul{margin:6px 0 0;padding-left:18px}.toolsbox li{margin:3px 0}
 .claimpick button{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit;font-size:15px}
 .claimpick button b{flex:0 0 auto;width:30px;height:30px;border-radius:8px;background:var(--mint);color:var(--head);display:flex;align-items:center;justify-content:center}
 .claimpick button.on{border-color:var(--green);background:var(--mint)}
@@ -77,24 +83,24 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--green2);border-c
   <h1>내 오정보 탐지표</h1>
 
   <div class="steps">
-    <button class="step" data-s="1"><b>1</b>조·카드</button>
+    <button class="step" data-s="1"><b>1</b>조·주제</button>
     <button class="step" data-s="2"><b>2</b>카드 판정</button>
     <button class="step" data-s="3"><b>3</b>현장 수집</button>
     <button class="step" data-s="4"><b>4</b>공유</button>
   </div>
 
   <section class="card" id="s1">
-    <h2>조와 나, 우리 조 카드</h2>
+    <h2>조와 나, 우리 조 주제</h2>
     <p class="hint">각자 자기 휴대폰이나 노트북으로 씁니다. 다 쓰면 마지막 화면에서 조 단톡방으로 보내고, 서기가 모아 조 토론판에서 정리합니다. 개인 파일은 제출하지 않습니다.</p>
     <div class="row">
       <div><label for="team">우리 조</label><select id="team"></select></div>
       <div><label for="name">이름</label><input type="text" id="name" placeholder="예: 김민지" autocomplete="name"></div>
     </div>
-    <label>우리 조 주장 카드 <small>조를 고르면 조원 모두 같은 카드 4장이 자동으로 선택됩니다.</small></label>
+    <label>우리 조 주제 <small>조를 고르면 정해집니다. 조원 모두 같은 주장 카드를 확인합니다.</small></label>
     <div class="claimpick" id="claimpick"><p class="hint" style="margin:0">우리 조를 고르면 카드가 나옵니다.</p></div>
-    <p class="hint" id="pickhint" style="margin:8px 0 0"></p>
+    <details class="toolsbox"><summary>탐지 도구 보기 (SIFT·경고 신호)</summary><div id="toolsbox"></div></details>
     <div class="err" id="e1"></div>
-    <div class="actions"><a class="linkbtn" href="index.html">카드와 탐지 도구 다시 보기</a><button class="btn" data-next="2">다음: 카드 판정</button></div>
+    <div class="actions"><button class="btn" data-next="2">다음: 카드 판정</button></div>
   </section>
 
   <section class="card hidden" id="s2">
@@ -108,6 +114,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--green2);border-c
 
   <section class="card hidden" id="s3">
     <h2>현장 수집 후보 1건</h2>
+    <p class="hint" id="fieldtopic"></p>
     <p class="hint">유튜브·숏폼·인스타그램·커뮤니티에서 실제 건강 오정보로 보이는 게시물 1건을 찾아 탐지표를 씁니다. 조원 후보 가운데 하나를 서기가 골라 조 탐지표로 정리합니다. 개인정보가 보이지 않게 하고, 링크를 꼭 남기세요.</p>
     <div class="row">
       <div><label for="f_pf">어디서 봤나</label><select id="f_pf"></select></div>
@@ -182,7 +189,7 @@ function cardGap(n){
   return !c.v ? n + "번 카드의 판정을 골라 주세요." : (c.v !== "사실" && !c.ty) ? n + "번 카드의 유형을 골라 주세요." : !String(c.src).trim() ? n + "번 카드에서 확인한 출처를 적어 주세요." : !String(c.why).trim() ? n + "번 카드의 판정 이유를 적어 주세요." : "";
 }
 const CHECK = {
-  1: () => !st.team ? "우리 조를 골라 주세요." : !st.name ? "이름을 적어 주세요." : !st.pick.length ? "카드를 하나 이상 선택해 주세요." : "",
+  1: () => !st.team ? "우리 조를 골라 주세요." : !st.name ? "이름을 적어 주세요." : !st.pick.length ? "우리 조를 다시 골라 주세요." : "",
   2: () => st.pick.map(cardGap).find(Boolean) || "",
   3: () => !fv("f_url") ? "현장 수집 게시물의 링크를 적어 주세요." : !fv("f_claim") ? "무엇을 주장하는지 적어 주세요." : !st.f.v ? "판정을 골라 주세요." : !fv("f_src") ? "확인한 출처를 적어 주세요." : !fv("f_spread") ? "확산 단서를 적어 주세요." : ""
 };
@@ -190,23 +197,17 @@ document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { const 
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(+b.dataset.go));
 document.querySelectorAll(".step").forEach(b => b.onclick = () => show(+b.dataset.s));
 
-// 1. 조와 맡을 카드
+// 1. 조와 주제 (조를 고르면 주제 카드가 정해진다)
 function renderTeam(){
   $("eyebrow").textContent = D.label + " · " + D.title + (st.team ? " · " + st.team : "");
   const nums = st.team ? D.assign[st.team] : [];
-  if (!nums.length){ $("pickhint").textContent = ""; $("claimpick").innerHTML = "<p class='hint' style='margin:0'>우리 조를 고르면 카드가 나옵니다.</p>"; return; }
-  st.pick = st.pick.filter(n => nums.includes(n));
-  if (!st.pick.length && !st.split){ st.pick = nums.slice(); save(); }
-  $("pickhint").textContent = st.pick.length === nums.length ? "시간이 부족하면 조원끼리 나눠 맡아도 됩니다. 내가 맡지 않을 카드를 누르면 빠집니다." : "선택한 " + st.pick.length + "장만 판정합니다. 빠진 카드를 다시 누르면 들어갑니다.";
-  $("claimpick").innerHTML = nums.map(n => "<button type='button' data-n='" + n + "' class='" + (st.pick.includes(n) ? "on" : "") + "' aria-pressed='" + st.pick.includes(n) + "'><b>" + n + "</b><span>" + esc(claim(n).text) + "</span></button>").join("");
-  $("claimpick").querySelectorAll("button").forEach(b => b.onclick = () => {
-    const n = +b.dataset.n, k = st.pick.indexOf(n);
-    if (k >= 0) st.pick.splice(k, 1); else st.pick.push(n);
-    st.split = true;
-    st.pick.sort((a, c) => a - c); save(); renderTeam();
-  });
+  if (!nums.length){ $("fieldtopic").textContent = ""; $("claimpick").innerHTML = "<p class='hint' style='margin:0'>우리 조를 고르면 카드가 나옵니다.</p>"; return; }
+  st.pick = nums.slice();
+  $("claimpick").innerHTML = nums.map(n => "<div class='topic'><span class='tname'>주제 · " + esc(claim(n).topic) + "</span><div><b>" + n + "</b><span>" + esc(claim(n).text) + "</span></div></div>").join("");
+  $("fieldtopic").innerHTML = "<b>우리 조 주제: " + nums.map(n => esc(claim(n).topic)).join(", ") + "</b> — 이 주제와 관련된 실제 게시물을 찾으면 정정 메시지까지 이어서 쓰기 좋습니다. 마땅한 게 없으면 다른 건강 오정보도 됩니다.";
+  save();
 }
-$("team").onchange = () => { st.team = $("team").value; st.pick = st.team ? D.assign[st.team].slice() : []; st.split = false; save(); renderTeam(); };
+$("team").onchange = () => { st.team = $("team").value; st.pick = st.team ? D.assign[st.team].slice() : []; save(); renderTeam(); };
 $("name").addEventListener("input", () => { st.name = $("name").value.trim(); save(); });
 
 // 2. 카드 판정
@@ -230,6 +231,8 @@ function renderCards(){
   $("cpanels").querySelectorAll("[data-sg]").forEach(el => el.onchange = () => { const c = cardOf(+el.dataset.n), i = +el.dataset.sg;
     c.sg = el.checked ? [...new Set(c.sg.concat(i))].sort((a, b) => a - b) : c.sg.filter(x => x !== i); save(); });
 }
+
+$("toolsbox").innerHTML = "<b>SIFT</b><ul>" + D.sift.map(x => "<li><b>" + esc(x[0]) + "</b> " + esc(x[1]) + "</li>").join("") + "</ul><b>경고 신호</b><ul>" + D.signals.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul><b>확인할 곳 (새 탭)</b><ul>" + D.tools.map(t => "<li><a href='" + esc(t[1]) + "' target='_blank' rel='noopener'>" + esc(t[0]) + "</a> " + esc(t[2]) + "</li>").join("") + "</ul>";
 
 // 3. 현장 수집
 $("f_pf").innerHTML = "<option value=''>고르기</option>" + D.platforms.map(p => "<option>" + esc(p) + "</option>").join("");

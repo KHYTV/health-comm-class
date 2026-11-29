@@ -136,7 +136,7 @@ pre.prompt{background:var(--mint);border-radius:8px;padding:12px;white-space:pre
     <div class="chips" id="members"></div>
     <p class="sumline" id="sumline"></p>
     <div class="err" id="e1"></div>
-    <div class="actions"><a class="linkbtn" href="index.html">카드와 탐지 도구 다시 보기</a><button class="btn" data-next="2">다음: 카드 판정</button></div>
+    <div class="actions"><button class="btn" data-next="2">다음: 카드 판정</button></div>
   </section>
 
   <section class="card hidden" id="s2">
@@ -272,7 +272,7 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(+b.da
 document.querySelectorAll(".step").forEach(b => b.onclick = () => show(+b.dataset.s));
 
 // 1. 코드 모으기
-function renderTeam(){ $("eyebrow").textContent = D.label + " · " + D.title + (st.team ? " · " + st.team + " · 카드 " + nums().join(", ") : ""); }
+function renderTeam(){ $("eyebrow").textContent = D.label + " · " + D.title + (st.team ? " · " + st.team + " · 주제 " + nums().map(n => (D.claims.find(c => c.no === n) || {}).topic + "(" + n + "번 카드)").join(", ") : ""); }
 function addMember(m){ const prev = st.members[m.n]; if (prev && prev.at === m.at) return "same"; if (prev && prev.at > m.at) return "old"; st.members[m.n] = m; return prev ? "updated" : "new"; }
 const doneCodes = new Set(); // 이번에 이미 읽은 코드 (같은 글이 여러 번 들어와도 한 번만)
 async function readCodes(text){

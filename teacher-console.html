@@ -208,13 +208,13 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:6px}
     <h2>조 탐지표 요약</h2>
     <p class="lead" style="margin:0 0 8px">서기가 낸 조 탐지표(N조_오정보탐지.csv)를 봅니다. 조 점수가 탐지표에 적힌 조원 모두에게 똑같이 들어갑니다. 탐지표에는 학번이 없어 성적 CSV는 이름으로 나옵니다.</p>
     <div class="bar" style="margin-bottom:10px"><button class="btn ghost" id="exportMdAll">조 탐지표 전체 CSV</button><button class="btn" id="exportW14Grades">12/2 성적 CSV 내려받기</button></div>
-    <div class="tablewrap"><table class="cvsum"><thead><tr><th>조</th><th>맡은 카드</th><th>서기</th><th>조원</th><th>현장 수집</th><th>제출</th><th>조 점수</th><th></th></tr></thead><tbody id="w14sum"></tbody></table></div>
+    <div class="tablewrap"><table class="cvsum"><thead><tr><th>조</th><th>주제(카드)</th><th>서기</th><th>조원</th><th>현장 수집</th><th>제출</th><th>조 점수</th><th></th></tr></thead><tbody id="w14sum"></tbody></table></div>
     <ul class="warns" id="w14warns"></ul>
   </section>
 
   <section class="card">
     <h2>카드별 조 판정 모아 보기</h2>
-    <p class="lead" style="margin:0 0 8px">카드마다 여섯 조가 판정합니다. 정리 시간에 판정이 갈린 카드부터 함께 확인하세요. 교수자 판정은 슬라이드 노트에 있고, 공개 페이지라 이 화면에는 넣지 않았습니다.</p>
+    <p class="lead" style="margin:0 0 8px">조마다 주제 카드 1장을 맡습니다(12개 조면 1~4번은 두 조, 5~8번은 한 조). 정리 시간에 판정이 갈린 카드부터 함께 확인하세요. 교수자 판정은 슬라이드 노트에 있고, 공개 페이지라 이 화면에는 넣지 않았습니다.</p>
     <div class="tablewrap"><table class="cvsum"><thead><tr><th>카드</th><th>주장</th><th>조 판정</th><th>유형</th></tr></thead><tbody id="w14cards"></tbody></table></div>
   </section>
 
@@ -669,6 +669,7 @@ $("exportTcAll").onclick = () => {
 // 12/2 오정보 탐지 (조 탐지표만 채점)
 const MD = window.W14 || {claims: [], assign: {}, verdicts: []};
 const mdClaim = n => (MD.claims.find(c => c.no === Number(n)) || {}).text || "";
+const mdTopic = o => mdCards(o).map(n => ((MD.claims.find(c => c.no === n) || {}).topic || "") + " (" + n + "번)").join(", ");
 const mdCards = o => String(o["맡은 카드"] || "").split(",").map(x => parseInt(x, 10)).filter(Boolean);
 function mdg(t){ return db.mdGrades[t] || (db.mdGrades[t] = {scores:[], comment:""}); }
 function mdDone(t){ const g = db.mdGrades[t]; return !!g && db.mdRubric.every((c, i) => g.scores[i] !== undefined && g.scores[i] !== ""); }
@@ -690,7 +691,7 @@ function deleteMd(t){
 function renderW14Summary(){
   const ts = mdTeams();
   $("w14sum").innerHTML = ts.map(t => { const o = db.mdteam[t];
-    return "<tr><td><b>" + esc(t) + "</b></td><td>" + esc(o["맡은 카드"]) + "</td><td>" + esc(o["서기"]) + "</td><td>" + esc(o["조원"]) +
+    return "<tr><td><b>" + esc(t) + "</b></td><td>" + esc(mdTopic(o)) + "</td><td>" + esc(o["서기"]) + "</td><td>" + esc(o["조원"]) +
       "</td><td>" + esc([o["현장 수집: 판정"], o["현장 수집: 유형"]].filter(Boolean).join(" · ")) + "</td><td>" + esc(dayOf(o["작성 시각"])) + "</td><td>" + mdPill(t) +
       "</td><td><button class='btn danger small' data-delmd='" + esc(t) + "'>지우기</button></td></tr>"; }).join("") || "<tr><td colspan='8' class='empty'>불러온 조 탐지표가 없습니다.</td></tr>";
   $("w14sum").querySelectorAll("[data-delmd]").forEach(b => b.onclick = () => deleteMd(b.dataset.delmd));
@@ -708,7 +709,7 @@ function renderW14Summary(){
       const v = o["카드 " + c.no + " 판정"] || "미기재"; (by[v] = by[v] || []).push(t);
       const y = o["카드 " + c.no + " 유형"]; if (y) ty[y] = (ty[y] || 0) + 1; });
     const keys = Object.keys(by);
-    return "<tr><td><b>" + c.no + "</b></td><td>" + esc(c.text) + "</td><td>" + (keys.length ? keys.map(v => "<span class='pill" + (keys.length > 1 ? " warn" : "") + "'>" + esc(v) + " " + by[v].length + "</span> <small>" + esc(by[v].join(", ")) + "</small>").join("<br>") : "<small>아직 없음</small>") +
+    return "<tr><td><b>" + c.no + "</b></td><td><small style='color:var(--muted)'>" + esc(c.topic || "") + "</small><br>" + esc(c.text) + "</td><td>" + (keys.length ? keys.map(v => "<span class='pill" + (keys.length > 1 ? " warn" : "") + "'>" + esc(v) + " " + by[v].length + "</span> <small>" + esc(by[v].join(", ")) + "</small>").join("<br>") : "<small>아직 없음</small>") +
       "</td><td>" + esc(Object.entries(ty).map(([k, v]) => k + " " + v).join(", ")) + "</td></tr>";
   }).join("");
 }
@@ -728,7 +729,7 @@ function renderW14(){
       return "<div class='crit'><label for='mdg_" + esc(t) + "_" + i + "'>" + esc(c.name) + "<small>" + esc(c.desc) + "</small></label><select id='mdg_" + esc(t) + "_" + i + "' data-md='" + esc(t) + "' data-i='" + i + "'>" + opts + "</select></div>";
     }).join("");
     const url = String(o["현장 수집: 링크"] || "").trim();
-    return "<div class='team cv'><div><div class='who'><b>" + esc(t) + "</b><span>카드 " + esc(o["맡은 카드"]) + " · 서기 " + esc(o["서기"]) + " · 조원 " + esc(o["조원"]) + " · " + esc(dayOf(o["작성 시각"])) + "</span>" +
+    return "<div class='team cv'><div><div class='who'><b>" + esc(t) + "</b><span>주제 " + esc(mdTopic(o)) + " · 서기 " + esc(o["서기"]) + " · 조원 " + esc(o["조원"]) + " · " + esc(dayOf(o["작성 시각"])) + "</span>" +
       mdWarns(o).map(x => "<span class='pill warn'>" + esc(x) + "</span>").join("") + "<button class='btn danger small' data-delmd='" + esc(t) + "'>조 탐지표 지우기</button></div>" +
       "<div class='ths'>" + cards + "</div>" +
       "<h3 style='font-size:15px;color:var(--head);margin:14px 0 0'>현장 수집 1건</h3>" +
@@ -815,8 +816,8 @@ $("demo").onclick = () => {
     "### 1. 캠페인 개요\n| 항목 | 내용 |\n|---|---|\n| 캠페인 이름 | (예시) 통학 10분 루틴 |\n\n### 2. 실행 활동 3개\n- (예시) 정류장 QR [HBM: 행동 계기]", "(예시) '통학 10분 루틴' 캠페인: 버스 정류장 QR, 선배 숏폼 3편, 2주 출석 체크");
   if (!db.tcanvas["1조"] || db.tcanvas["1조"]._file === "예시.csv") db.tcanvas["1조"] = tcm("1조", "예시학생 아", "예시학생 아", 1, "", "(예시) AI 없이 조가 직접 쓴 최종안");
   if (!db.mdteam["2조"] || db.mdteam["2조"]._file === "예시.csv"){
-    const o = {"양식":"오정보탐지 v1","조":"2조","맡은 카드":(MD.assign["2조"] || [2, 4, 5, 8]).join(", "),"서기":"예시학생 차","조원":"예시학생 차, 예시학생 카, 예시학생 타","조원 탐지표 수":"3"};
-    (MD.assign["2조"] || [2, 4, 5, 8]).forEach((n, k) => { o["카드 " + n + " 주장"] = mdClaim(n); o["카드 " + n + " 판정"] = k === 3 ? "판단 보류" : "오도하는 내용"; o["카드 " + n + " 유형"] = k === 3 ? "" : "오도하는 내용";
+    const o = {"양식":"오정보탐지 v1","조":"2조","맡은 카드":(MD.assign["2조"] || [2]).join(", "),"서기":"예시학생 차","조원":"예시학생 차, 예시학생 카, 예시학생 타","조원 탐지표 수":"3"};
+    (MD.assign["2조"] || [2]).forEach((n, k) => { o["카드 " + n + " 주장"] = mdClaim(n); o["카드 " + n + " 판정"] = k === 3 ? "판단 보류" : "오도하는 내용"; o["카드 " + n + " 유형"] = k === 3 ? "" : "오도하는 내용";
       o["카드 " + n + " 경고 신호"] = "(예시) 단정 표현"; o["카드 " + n + " 확인한 출처"] = k === 1 ? "" : "(예시) 기관 보도자료"; o["카드 " + n + " 판정 이유"] = "(예시) 출처와 비교한 이유"; });
     Object.assign(o, {"현장 수집: 고른 이유":"(예시) 조회수가 가장 많다","현장 수집: 어디서":"유튜브 쇼츠","현장 수집: 링크":"https://example.com/shorts","현장 수집: 주장":"(예시) 이 차를 마시면 혈당약을 끊어도 된다","현장 수집: 판정":"허위·근거 없음","현장 수집: 유형":"날조",
       "현장 수집: 경고 신호":"(예시) 약 대신, 판매 링크","현장 수집: 확인한 출처":"(예시) 국가건강정보포털 당뇨 관리","현장 수집: 확산 단서":"(예시) 조회 120만, 구매 링크 고정 댓글","현장 수집: 피해 가능성":"(예시) 당뇨 환자가 약을 끊을 수 있다",
