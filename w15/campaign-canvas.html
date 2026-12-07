@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 캠페인 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1f5145;--green2:#2e6b5c;--head:#1f5145;--gold:#b5781f;--gold2:#e9b45a;--mint:#e6efec;--beige:#f3e6cf;--ink:#1d2b27;--muted:#5d6f69;--line:#d5e0dc;--bg:#fbfaf6;--card:#ffffff;--field:#ffffff;--zebra:#f5f8f7;--on:#ffffff;--err:#b23b2e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--green:#2f7a66;--green2:#7cc4ad;--head:#9fd8c5;--gold:#e0a54e;--gold2:#f0c274;--mint:#1f2e2a;--beige:#3a3123;--ink:#e3ece8;--muted:#9fb3ac;--line:#2f403b;--bg:#111816;--card:#18221f;--field:#1d2925;--zebra:#1b2623;--on:#ffffff;--err:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--green:#2f7a66;--green2:#7cc4ad;--head:#9fd8c5;--gold:#e0a54e;--gold2:#f0c274;--mint:#1f2e2a;--beige:#3a3123;--ink:#e3ece8;--muted:#9fb3ac;--line:#2f403b;--bg:#111816;--card:#18221f;--field:#1d2925;--zebra:#1b2623;--on:#ffffff;--err:#ff8a7a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 64px}
+.eyebrow{color:var(--gold);font-weight:700;font-size:13px}
+h1{color:var(--head);font-size:28px;margin:4px 0 18px}
+@media (max-width:640px){h1{font-size:23px;word-break:keep-all}}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:20px}
+.step{min-width:0;padding:8px 10px;border-radius:8px;background:var(--mint);color:var(--muted);font:inherit;font-size:13px;font-weight:500;border:0;text-align:left;cursor:pointer}
+.step b{display:block;font-size:18px;color:var(--gold)}
+.step.on{background:var(--green);color:var(--on)}.step.on b{color:var(--gold2)}
+.step.done{background:var(--beige);color:var(--ink)}
+@media (max-width:640px){.step{font-size:11px;padding:6px}.step b{font-size:15px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:20px;color:var(--head)}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
+label small{color:var(--muted);font-weight:400}
+input[type=text],input[type=url],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--field);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--green2);border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.row{grid-template-columns:1fr}}
+.btn{border:0;border-radius:8px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:var(--on);text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--head);border:1px solid var(--head)}
+.btn.gold{background:var(--gold)}
+.btn.small{padding:5px 10px;font-size:13px}
+.linkbtn{border:0;background:none;color:var(--green2);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px;padding:0}
+.actions{display:flex;gap:8px;justify-content:space-between;margin-top:20px;flex-wrap:wrap}
+.err{color:var(--err);font-size:14px;margin-top:8px;min-height:1em}
+.msg{font-size:14px;color:var(--head);margin:8px 0 0;min-height:1em}
+.howto{background:var(--mint);border-radius:10px;padding:12px 14px;font-size:14px;margin:14px 0 4px}
+.howto b{color:var(--head)}
+.howto ol{margin:4px 0 0;padding-left:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--beige);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.chip small{color:var(--muted)}
+.chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;padding:0 6px}
+.sumline{font-size:13px;color:var(--muted);margin:8px 0 0}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.item h3{margin:0 0 4px;color:var(--head);font-size:16px;display:flex;gap:8px}
+.item h3 b{flex:0 0 auto;width:26px;height:26px;border-radius:7px;background:var(--green);color:var(--on);display:flex;align-items:center;justify-content:center;font-size:14px}
+.dq{font-size:13px;color:var(--gold);margin:0 0 8px;font-weight:500}
+.vers{display:grid;gap:6px}
+.ver{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:start;background:var(--zebra);border-radius:8px;padding:8px 10px;font-size:13px}
+.ver b{color:var(--head)}
+.ver span{white-space:pre-wrap;word-break:break-word}
+.ver.empty{display:block;color:var(--muted)}
+@media (max-width:640px){.ver{grid-template-columns:1fr}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{margin:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500;cursor:pointer;background:var(--field)}
+.seg input{accent-color:var(--green)}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:4px 0;font-size:14px}
+.checks input{margin-top:5px}
+.sandwich{display:grid;gap:4px}
+.sandwich .bread{background:var(--beige)}
+.tips{background:var(--mint);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:6px}
+.tips b{color:var(--head)}
+.canvas{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.canvas th{background:var(--green);color:var(--on);text-align:left;padding:8px;font-weight:500}
+.canvas td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;white-space:pre-wrap;word-break:break-word}
+.canvas td:first-child{font-weight:700;color:var(--head);width:30%}
+.canvas tr:nth-child(even) td{background:var(--zebra)}
+.canvas td.missing{color:var(--err);font-weight:400}
+.submit{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.aside{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.sharebox{background:var(--mint);border-radius:10px;padding:14px;margin-top:16px}
+.sharebox h3{margin:0 0 4px;font-size:16px;color:var(--head)}
+.sharebox .links{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+details.aibox{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin-top:16px}
+details.aibox>summary{cursor:pointer;font-weight:700;color:var(--head)}
+.aipick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+@media (max-width:640px){.aipick{grid-template-columns:1fr}}
+.aipick a{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--ink);background:var(--field)}
+.aipick a b{display:block;color:var(--head)}
+.aipick a small{color:var(--muted);font-size:12px}
+.aipick a.on{border-color:var(--green);background:var(--mint)}
+.aistatus{background:var(--beige);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:8px}
+details.promptbox{margin-top:8px}
+details.promptbox summary{cursor:pointer;font-size:14px;color:var(--muted)}
+pre.prompt{background:var(--mint);border-radius:8px;padding:12px;white-space:pre-wrap;font-size:12px;max-height:200px;overflow:auto;margin:6px 0 0}
+.result{border:1px solid var(--line);border-radius:10px;padding:4px 14px 10px;margin-top:12px;font-size:14px}
+.result table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13px;min-width:420px}
+.result th{background:var(--green);color:var(--on);text-align:left;padding:6px 8px;font-weight:500}
+.result td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.result h3{font-size:15px;color:var(--head);margin:14px 0 4px}
+.result ul,.result ol{margin:4px 0 10px;padding-left:22px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.copybox{width:100%;min-height:110px;margin-top:8px;font-size:12px}
+.ask{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2px solid var(--green);box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ask p{margin:0;font-weight:500}
+.btn:focus-visible,.step:focus-visible,.aipick a:focus-visible,.linkbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none}
+.steps{grid-template-columns:repeat(4,1fr)}
+.topic{border:1px solid var(--green);background:var(--mint);border-radius:10px;padding:12px 14px}
+.topic .tname{display:block;font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.topic b{font-size:17px;color:var(--head)}
+.topic ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+.strat{display:grid;gap:6px}
+.strat label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0;font-weight:400;font-size:14px;background:var(--field);cursor:pointer}
+.strat label b{color:var(--head)}
+.strat input{margin-top:5px;accent-color:var(--green)}
+.sharetext{width:100%;min-height:96px;font-size:13px;word-break:break-all;background:var(--field)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1>내 캠페인 노트 <small style="font-size:16px;color:var(--muted);font-weight:500">조원 각자</small></h1>
+
+  <div class="steps">
+    <button class="step" data-s="1"><b>1</b>조·주제</button>
+    <button class="step" data-s="2"><b>2</b>브리프 아이디어</button>
+    <button class="step" data-s="3"><b>3</b>시안 아이디어</button>
+    <button class="step" data-s="4"><b>4</b>서기에게 보내기</button>
+  </div>
+
+  <section class="card" id="s1">
+    <h2>조와 나, 우리 조 주제</h2>
+    <p class="hint">각자 자기 휴대폰이나 노트북으로 씁니다. 내 아이디어를 마지막 화면에서 조 단톡방으로 보내면, 서기가 모아 조 토론판에서 브리프(활동지 A)와 시안 2종(활동지 B)을 정리합니다. 개인 파일은 제출하지 않습니다.</p>
+    <div class="row">
+      <div><label for="team">우리 조</label><select id="team"></select></div>
+      <div><label for="name">이름</label><input type="text" id="name" placeholder="예: 김민지" autocomplete="name"></div>
+    </div>
+    <label>우리 조 캠페인 주제 <small>조를 고르면 정해집니다</small></label>
+    <div id="topicbox"><p class="hint" style="margin:0">우리 조를 고르면 주제가 나옵니다.</p></div>
+    <div class="err" id="e1"></div>
+    <div class="actions"><span></span><button class="btn" data-next="2">다음: 브리프 아이디어</button></div>
+  </section>
+
+  <section class="card hidden" id="s2">
+    <h2>내 브리프 아이디어 <small style="font-size:14px;color:var(--muted)">활동지 A</small></h2>
+    <p class="hint">크리에이티브 브리프는 메시지를 만들기 전에 '누구의 어떤 행동을 왜 바꾸는가'를 한 장에 정리하는 전략 진술문입니다. 수용자는 집단이 아니라 한 사람을 떠올려 쓰고, 이익은 공중보건이 아니라 그 사람의 관점에서 씁니다. 별표(*) 칸만 채워도 보낼 수 있습니다.</p>
+    <div id="briefbox"></div>
+    <div class="err" id="e2"></div>
+    <div class="actions"><button class="btn ghost" data-go="1">이전</button><button class="btn" data-next="3">다음: 시안 아이디어</button></div>
+  </section>
+
+  <section class="card hidden" id="s3">
+    <h2>내 메시지 시안 아이디어 1개 <small style="font-size:14px;color:var(--muted)">활동지 B</small></h2>
+    <p class="hint">전략 하나를 골라 포스터 문구나 15초 숏폼 대본을 써 봅니다. 서기는 조원 시안 가운데 서로 다른 전략 두 개를 골라 조 시안 2종으로 다듬습니다.</p>
+    <label>메시지 전략</label>
+    <div class="strat" id="strat"></div>
+    <div id="draftbox"></div>
+    <div class="err" id="e3"></div>
+    <div class="actions"><button class="btn ghost" data-go="2">이전</button><button class="btn" data-next="4">다음: 서기에게 보내기</button></div>
+  </section>
+
+  <section class="card hidden" id="s4">
+    <h2>서기에게 내 노트 보내기</h2>
+    <table class="canvas"><thead><tr><th>항목</th><th>내가 쓴 내용</th></tr></thead><tbody id="canvas"></tbody></table>
+    <div class="err" id="e4"></div>
+    <div class="sharebox" id="sharebox">
+      <h3>조 단톡방에 보내기</h3>
+      <p class="hint" style="margin:0">아래 글을 조 단톡방에 보내세요. 글 안의 링크를 서기가 누르면 조 토론판이 열리면서 내 노트가 바로 들어갑니다.</p>
+      <div class="links" style="margin-top:10px"><button class="btn gold hidden" id="sharebtn">카카오톡 등으로 보내기</button><button class="btn" id="copycode">보낼 글 복사</button></div>
+      <p class="hint" id="codemsg" style="margin:6px 0 0" role="status"></p>
+      <label for="sharetext" style="margin-top:10px">보낼 글 <small>복사가 안 되면 칸을 눌러 전체 선택한 뒤 길게 눌러 복사하세요</small></label>
+      <textarea id="sharetext" class="sharetext" readonly></textarea>
+      <div class="links"><a class="linkbtn" id="toteam" href="team-board.html">내가 서기라면: 조 토론판 열기 (내 노트는 자동으로 들어갑니다)</a></div>
+    </div>
+    <div class="aside"><button class="linkbtn" id="reset">이 기기의 내 노트 지우고 처음부터</button></div>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script src="share.js"></script>
+<script>
+const D = window.W15, TEAMS = Object.keys(D.assign);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const topicOf = t => D.topics.find(x => x.id === D.assign[t]);
+function askConfirm(msg, yesLabel, noLabel, onYes, onNo){
+  document.querySelectorAll(".ask").forEach(x => x.remove());
+  const bar = document.createElement("div"); bar.className = "ask"; bar.setAttribute("role", "alertdialog");
+  const p = document.createElement("p"); p.textContent = msg;
+  const y = document.createElement("button"); y.className = "btn"; y.textContent = yesLabel;
+  const n = document.createElement("button"); n.className = "btn ghost"; n.textContent = noLabel;
+  y.onclick = () => { bar.remove(); onYes && onYes(); }; n.onclick = () => { bar.remove(); onNo && onNo(); };
+  bar.append(p, y, n); document.body.appendChild(bar); y.focus();
+}
+const fresh = () => ({v:1, team:"", name:"", b:{}, bars:[], d:{}, step:1});
+let st = fresh();
+function save(){ try{ localStorage.setItem("cpcanvas", JSON.stringify(st)); }catch(e){} }
+function load(){ try{ const v = JSON.parse(localStorage.getItem("cpcanvas")); if (v && v.v === 1) st = Object.assign(fresh(), v); }catch(e){} }
+const bv = k => String(st.b[k] || "").trim(), dv = k => String(st.d[k] || "").trim();
+const barText = () => st.bars.concat(bv("bar") ? [bv("bar")] : []).join(" / ");
+
+function show(n){
+  st.step = n; save();
+  for (let i = 1; i <= 4; i++) $("s" + i).classList.toggle("hidden", i !== n);
+  document.querySelectorAll(".step").forEach(el => { const s = +el.dataset.s; el.className = "step" + (s === n ? " on" : s < n ? " done" : ""); });
+  if (n === 4) renderSummary();
+  window.scrollTo(0, 0);
+}
+const CHECK = {
+  1: () => !st.team ? "우리 조를 골라 주세요." : !st.name ? "이름을 적어 주세요." : "",
+  2: () => !bv("who") ? "표적 수용자 한 사람을 적어 주세요." : !bv("act") ? "목표 행동을 적어 주세요." : !barText() ? "장애물을 하나 이상 고르거나 적어 주세요." : !bv("benefit") ? "수용자 관점의 이익을 적어 주세요." : "",
+  3: () => !dv("strategy") ? "메시지 전략을 골라 주세요." : !dv("head") ? "헤드라인을 적어 주세요." : !dv("body") ? "본문 또는 대본을 적어 주세요." : !dv("cta") ? "행동 촉구를 적어 주세요." : ""
+};
+document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => { const from = +b.dataset.next - 1, msg = CHECK[from](); $("e" + from).textContent = msg; if (!msg) show(+b.dataset.next); });
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(+b.dataset.go));
+document.querySelectorAll(".step").forEach(b => b.onclick = () => show(+b.dataset.s));
+
+// 1. 조와 주제
+function renderTeam(){
+  $("eyebrow").textContent = D.label + " · " + D.title + (st.team ? " · " + st.team : "");
+  const tp = st.team ? topicOf(st.team) : null;
+  $("topicbox").innerHTML = tp ? "<div class='topic'><span class='tname'>" + esc(st.team) + " 주제 · 짝 조 " + esc(D.pair[st.team]) + "</span><b>" + esc(tp.name) + "</b><ul>" + tp.points.map(p => "<li>" + esc(p) + "</li>").join("") + "</ul></div>"
+    : "<p class='hint' style='margin:0'>우리 조를 고르면 주제가 나옵니다.</p>";
+}
+$("team").onchange = () => { st.team = $("team").value; save(); renderTeam(); };
+$("name").addEventListener("input", () => { st.name = $("name").value.trim(); save(); });
+
+// 2. 브리프 아이디어
+$("briefbox").innerHTML = D.brief.map(([k, nm, help, req]) => {
+  if (k === "bar") return "<label>" + esc(nm) + (req ? " *" : "") + " <small>" + esc(help) + "</small></label><div class='checks' id='barchecks'>" +
+    D.barriers.map((x, i) => "<label><input type='checkbox' data-bar='" + i + "'>" + esc(x) + "</label>").join("") + "</div><input type='text' id='b_bar' placeholder='구체적으로: 예) 감기 걸리면 약을 여러 개 같이 먹어야 빨리 낫는다고 믿는다'>";
+  const tall = ["who", "benefit", "problem"].includes(k);
+  return "<label for='b_" + k + "'>" + esc(nm) + (req ? " *" : "") + " <small>" + esc(help) + "</small></label>" +
+    (tall ? "<textarea id='b_" + k + "' style='min-height:64px'></textarea>" : "<input type='text' id='b_" + k + "'>");
+}).join("");
+D.brief.forEach(([k]) => $("b_" + k).addEventListener("input", () => { st.b[k] = $("b_" + k).value; save(); }));
+$("barchecks").querySelectorAll("input").forEach(x => x.onchange = () => { st.bars = [...$("barchecks").querySelectorAll("input")].filter(y => y.checked).map(y => D.barriers[+y.dataset.bar]); save(); });
+
+// 3. 시안 아이디어
+$("strat").innerHTML = D.strategies.map(([nm, how]) => "<label><input type='radio' name='strategy' value='" + esc(nm) + "'><span><b>" + esc(nm) + "</b><br>" + esc(how) + "</span></label>").join("");
+document.querySelectorAll("input[name=strategy]").forEach(x => x.onchange = () => { st.d.strategy = x.value; save(); });
+$("draftbox").innerHTML = D.draft.map(([k, nm, help]) => "<label for='d_" + k + "'>" + esc(nm) + (["head", "body", "cta"].includes(k) ? " *" : "") + " <small>" + esc(help) + "</small></label>" +
+  (k === "body" ? "<textarea id='d_body' style='min-height:90px'></textarea>" : "<input type='text' id='d_" + k + "'>")).join("");
+D.draft.forEach(([k]) => $("d_" + k).addEventListener("input", () => { st.d[k] = $("d_" + k).value; save(); }));
+
+// 4. 보내기
+function rows(){
+  const r = [["주제", st.team ? topicOf(st.team).name : ""]];
+  D.brief.forEach(([k, nm]) => r.push(["A " + nm, k === "bar" ? barText() : bv(k)]));
+  r.push(["B 전략", dv("strategy")]);
+  D.draft.forEach(([k, nm]) => r.push(["B " + nm, dv(k)]));
+  return r;
+}
+function firstGap(){ for (let i = 1; i <= 3; i++){ const m = CHECK[i](); if (m) return [i, m]; } return null; }
+function shareCode(){
+  const b = {}; D.brief.forEach(([k]) => b[k] = bv(k));
+  const d = {strategy: dv("strategy")}; D.draft.forEach(([k]) => d[k] = dv(k));
+  return MDShare.encode({t: st.team, n: st.name, at: Date.now(), b, bars: st.bars, d});
+}
+async function shareMessage(){
+  const code = await shareCode();
+  return "[" + st.team + " " + st.name + " 캠페인 노트]\n서기는 이 링크를 누르세요. 조 토론판에 바로 들어갑니다.\n" + MDShare.boardLink(st.team, code);
+}
+function renderSummary(){
+  $("canvas").innerHTML = rows().map(r => "<tr><td>" + esc(r[0]) + "</td><td" + (r[1] ? "" : " class='missing'") + ">" + (r[1] ? esc(r[1]) : "비어 있음") + "</td></tr>").join("");
+  const gap = firstGap();
+  $("sharebox").classList.toggle("hidden", !!gap);
+  $("e4").textContent = gap ? gap[1] + " (" + gap[0] + "단계) 다 채우면 보낼 글이 나옵니다." : "";
+  if (!gap){
+    $("toteam").href = "team-board.html?team=" + encodeURIComponent(st.team);
+    $("sharetext").value = "만드는 중…"; $("codemsg").textContent = "";
+    shareMessage().then(t => { $("sharetext").value = t; });
+  }
+}
+$("sharebtn").classList.toggle("hidden", !MDShare.canShare());
+$("sharebtn").onclick = async () => {
+  const text = await shareMessage(); $("sharetext").value = text;
+  const r = await MDShare.share(text, st.team + " " + st.name + " 캠페인 노트");
+  if (r === "ok") $("codemsg").textContent = "보냈습니다. 조 단톡방에 올라갔는지 확인하세요.";
+  else if (r === "none") MDShare.copy(text, $("sharetext"), $("codemsg"), "공유 창을 열 수 없어 대신 복사했습니다. 조 단톡방에 붙여 넣으세요.");
+};
+$("copycode").onclick = async () => { const text = await shareMessage(); $("sharetext").value = text; MDShare.copy(text, $("sharetext"), $("codemsg"), "복사했습니다. 조 단톡방 입력칸을 길게 눌러 붙여 넣으세요."); };
+$("sharetext").addEventListener("focus", () => MDShare.selectAll($("sharetext")));
+$("reset").onclick = () => askConfirm("이 기기에 쓴 내 캠페인 노트를 모두 지우고 처음부터 쓸까요?", "지우고 새로 쓰기", "취소", () => { const keep = {team: st.team, name: st.name}; st = Object.assign(fresh(), keep); save(); fill(); show(1); });
+
+// 시작
+function fill(){
+  $("team").value = st.team; $("name").value = st.name;
+  D.brief.forEach(([k]) => $("b_" + k).value = st.b[k] || "");
+  $("barchecks").querySelectorAll("input").forEach(x => x.checked = st.bars.includes(D.barriers[+x.dataset.bar]));
+  document.querySelectorAll("input[name=strategy]").forEach(x => x.checked = x.value === st.d.strategy);
+  D.draft.forEach(([k]) => $("d_" + k).value = st.d[k] || "");
+  renderTeam();
+}
+$("team").innerHTML = "<option value=''>우리 조를 고르세요</option>" + TEAMS.map(t => "<option>" + t + "</option>").join("");
+load();
+if (st.team && !TEAMS.includes(st.team)) st.team = "";
+const pTeam = new URLSearchParams(location.search).get("team") || "";
+const hasWork = () => bv("who") || bv("act") || dv("head");
+if (TEAMS.includes(pTeam) && pTeam !== st.team){
+  if (st.team && hasWork()){
+    setTimeout(() => askConfirm("이 기기에 " + st.team + " 캠페인 노트가 있습니다. " + pTeam + " 노트를 새로 쓸까요?", "새로 쓰기", "기존 노트 보기",
+      () => { const keep = {name: st.name}; st = Object.assign(fresh(), keep, {team: pTeam}); save(); fill(); show(1); }), 0);
+  } else { st.team = pTeam; st.step = 1; save(); }
+}
+fill();
+show(st.team ? st.step || 1 : 1);
+</script>
+</body>
+</html>
